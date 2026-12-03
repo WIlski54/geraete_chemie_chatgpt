@@ -141,7 +141,10 @@ def bogen_zeiten(info):
         if k > 0:
             zeiten.append(p["start"]); namen.append(f"Übergang -> {p['name']}")
         zeiten.append((p["start"] + p["ende"]) / 2); namen.append(p["name"])
-    zeiten.append(info["dauer"] - 1.2); namen.append("Ende")
+    if info.get("schleife"):   # Naht prüfen: das letzte Bild muss nahtlos ins erste übergehen
+        zeiten += [info["dauer"] - 0.04, 0.0]; namen += ["Naht: letztes Bild", "Naht: erstes Bild"]
+    else:
+        zeiten.append(info["dauer"] - 1.2); namen.append("Ende")
     return zeiten, namen
 
 
@@ -167,7 +170,7 @@ def main():
     w, h = a.breite or w, a.hoehe or h
     s = Seite(a.html, w, h, not a.ohne_code)
     try:
-        info = s.js("({dauer: PR.dauer, phasen: PR.phasen, fehler: PR.fehler()})")
+        info = s.js("({dauer: PR.dauer, schleife: PR.schleife, phasen: PR.phasen, fehler: PR.fehler()})")
         if info.get("fehler"):
             print("FEHLER in der Szene:\n" + info["fehler"])
         if a.info:

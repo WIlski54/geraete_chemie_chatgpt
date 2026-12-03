@@ -46,13 +46,15 @@ Fachlich prüfen: Was im Bild passiert, muss stimmen (Plateaus, Farben von Indik
 Ideen und erprobte Muster je Fach: `references/ideen.md`.
 
 ### 3 · Bauen
-1. Projektordner anlegen (PC: `D:\KI Projekte\<Thema> (Punktraster)`; Cloud: Arbeitsordner der Sitzung) und
-   `assets/beispiele/wasser.js` als `szene.js` hineinkopieren – es zeigt alle Bausteine (Phasen, Mischen, Teilchen,
-   Lupe mit Teilchenmodell, Pixelschrift, Code-Abschnitte).
+1. Projektordner anlegen (PC: `D:\KI Projekte\<Thema> (Punktraster)`; Cloud: Arbeitsordner der Sitzung) und das
+   passende Beispiel als `szene.js` hineinkopieren: `assets/beispiele/wasser.js` (Ablauf mit Ende) oder
+   `wasserkreislauf.js` (Endlosschleife). Beide zeigen alle Bausteine (Phasen, Mischen, Teilchen, Lupe mit
+   Teilchenmodell, Pixelschrift, Code-Abschnitte). Raster nach Haupteinsatz wählen (`references/api.md` → „Rastergröße“).
 2. `szene.js` für das Thema neu schreiben. API: `references/api.md`. Die Grundsätze dahinter:
    - `zeichne(g, z, P)` ist eine **reine Funktion der Zeit** – kein Zustand zwischen Bildern, kein `Math.random()`.
      Nur so funktionieren Springen, Pause, Export und Prüfbilder. Zufall immer über `P.zufall(i, salz)`.
    - Übergänge entstehen von selbst, wenn Größen über `z.mix({...})` / `z.farbe({...})` je Phase angegeben werden.
+   - Bewegung über `z.takt`, `z.schwingen`, `z.rauschen` statt über `z.t` – dann ist auch eine Endlosschleife nahtlos.
    - Der Quelltext ist **Teil des Bildes**: deutsche Kommentare, sprechende Funktionsnamen, kurze Zeilen (< 90 Zeichen),
      pro Phase ein Abschnitt mit `// @<phasen-id> – was hier passiert`. Das Code-Fenster springt in der Phase dorthin.
 3. Bauen: `python "${CLAUDE_SKILL_DIR}/scripts/bauen.py" szene.js <name>.html`
@@ -63,7 +65,8 @@ Ideen und erprobte Muster je Fach: `references/ideen.md`.
 python "${CLAUDE_SKILL_DIR}/scripts/render.py" <name>.html --info            # rendert alle 0,5 s, meldet Fehler
 python "${CLAUDE_SKILL_DIR}/scripts/render.py" <name>.html --bogen bogen.jpg # Mitte jeder Phase + jeder Übergang
 ```
-Kontaktbogen **ansehen** und nach `references/fallstricke.md` korrigieren: Ist in jeder Phase auf einen Blick klar, was
+Kontaktbogen **ansehen** (bei Schleifen zeigt er zusätzlich das letzte und erste Bild – sie müssen fast gleich aussehen)
+und nach `references/fallstricke.md` korrigieren: Ist in jeder Phase auf einen Blick klar, was
 passiert? Hauptobjekt groß genug (≥ 20 Punkte), Kontrast zum Hintergrund, nichts Wichtiges unter HUD (untere ~12 Zeilen,
 Ecke oben rechts), Werte im HUD plausibel, Übergänge ohne Sprünge. Für Details einzelne Bilder in voller Größe
 (`--snap 3,9.5 --out snaps`). Iterieren, bis es stimmt. Einmal live im Browser öffnen (Cloud: Playwright-Screenshot

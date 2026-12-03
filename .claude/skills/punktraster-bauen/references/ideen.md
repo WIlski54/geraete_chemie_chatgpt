@@ -18,7 +18,7 @@ Jede Idee: Hauptobjekt · Phasen · Teilchen-Effekt · HUD-Werte · ggf. Lupe. S
 - **Laubfall/Jahreszeiten eines Laubbaums** ↻ → eigener Bildaufbau (z. B. Baum an einer Straße, Hügel, Vogelhaus – nicht See mit Schaukel) · Frühling/Sommer/Herbst/Winter · Blüten, Blätter, Schnee · Monat, Tageslänge h, T.
 
 ## Erdkunde / Physik
-- **Wasserkreislauf** ↻ → Meer, Küste, Berg · Verdunsten/Kondensieren/Niederschlag/Abfluss · Dampf, Wolken, Regen, Fluss · T, Luftfeuchte %.
+- **Wasserkreislauf** ↻ (Beispiel `wasserkreislauf.js`) → Meer, Berg, Grundwasser im Schnitt · verdunsten/kondensieren/niederschlag/abfließen · Dampf, Wolke, Regen/Schnee, Fluss · Luft-T, Feuchte %, dampf/regen · Lupe: Dampf → Tröpfchen → Tropfen → flüssig.
 - **Vulkanausbruch** → Vulkan im Querschnitt · Ruhe/Magma steigt/Ausbruch/Lavastrom/Abkühlen · Funken, Asche · Druck, T.
 - **Tag und Nacht/Mondphasen** ↻ → Horizont mit Häusern · Sonnenbahn, Sterne funkeln · Uhrzeit, Sonnenhöhe °.
 - **Gezeiten** ↻ → Hafen mit Boot · Ebbe/Flut · Wasserstand m, Uhrzeit.
@@ -29,9 +29,11 @@ Eignet sich für **Wandel an einem Ort** (Phasen = Epochen): Dorfplatz 1850/1900
 Zahlen dann aus echten Quellen und im Szenenplan belegen.
 
 ## Muster, die sich bewährt haben
-- **Teilchen, die durchlaufen**: `const s = (z.t * tempo / weg + a) % 1;` → x/y aus s; Menge `if (c > menge) return false`.
+- **Teilchen, die durchlaufen**: `const s = z.takt(weg / tempo, a);` → x/y aus s; Menge `if (c > menge) return false`.
 - **Objekt verschwindet stückweise** (schmelzen, verbrennen, rosten): Schwelle je Objekt `P.zufall(i, …)` gegen einen
   Fortschritt – die Teile verschwinden nacheinander, nicht gleichzeitig.
 - **Flächen, die wachsen** (Rost, Moos, Schnee): Punkt sichtbar, wenn `P.rauschen(x*0.2, y*0.2) < anteil`.
-- **Wellen/Oberflächen**: je Spalte `y = pegel + Math.sin(x*0.9 + z.t*k) * amp` und `P.rechteck(x, y, 1, tiefe, farbe)`.
-- **Schwingen** (Schaukel, Pendel, Ast): Winkel = `amp * Math.sin(z.t * ω)`, Punkte entlang des Seils mit `P.linie`.
+- **Wellen/Oberflächen**: je Spalte `y = pegel + z.schwingen(periode, x * 0.15) * amp` und `P.rechteck(x, y, 1, tiefe, farbe)`.
+- **Schwingen** (Schaukel, Pendel, Ast): Winkel = `amp * z.schwingen(periode)`, Punkte entlang des Seils mit `P.linie`.
+- **Endlosschleife** (`assets/beispiele/wasserkreislauf.js`): Bewegung nur über `z.takt`/`z.schwingen`/`z.rauschen`/`P.funkeln`;
+  erste und letzte Phase möglichst mit festen Werten in `z.mix`, dann schließt die Runde ohne Sprung.

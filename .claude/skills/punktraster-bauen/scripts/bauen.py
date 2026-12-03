@@ -29,6 +29,9 @@ def main():
         sys.exit("szene.js darf kein '</script' enthalten.")
     if not re.search(r"\bconst\s+SZENE\s*=", szene):
         sys.exit("szene.js muss 'const SZENE = { … }' definieren.")
+    lang = [n + 1 for n, z in enumerate(szene.splitlines()) if len(z) > 90]
+    if lang:
+        print(f"Hinweis: {len(lang)} Zeile(n) über 90 Zeichen (im Code-Fenster abgeschnitten): {lang[:8]}")
     titel = a.titel
     if not titel:
         m = re.search(r"titel\s*:\s*(['\"`])(.*?)\1", szene)

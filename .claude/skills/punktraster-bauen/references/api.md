@@ -10,8 +10,8 @@ const SZENE = {
   titel: 'Vom Eis zum Dampf',          // Browser-Tab (und <title>)
   datei: 'wasser.js',                  // Name in der Kopfzeile des Code-Fensters
   signatur: '@chemie.gsm',             // Zeile über der Statuszeile (weglassen = keine)
-  raster: { spalten: 100, zeilen: 125 },   // Seitenverhältnis der Bühne; 90×120 … 120×150 sind gut
-  schleife: false,                     // true: nahtloser Loop (letzte Phase blendet in die erste)
+  raster: { spalten: 100, zeilen: 125 },   // Seitenverhältnis der Bühne (siehe „Rastergröße“)
+  schleife: false,                     // Standard true: nahtloser Loop; false: Ablauf mit Ab-/Aufblende
   uebergang: 1.6,                      // Sekunden Überblendung zwischen Phasen (< kürzeste Phase)
   fps: 30,                             // Anzeige „running · 30 fps“ und Export
   code: true,                          // Code-Fenster standardmäßig an
@@ -46,8 +46,19 @@ const SZENE = {
 | `z.farbe({fest: '#a9d4f2', sieden: '#f6c48f'})` | dasselbe für Farben (`#rgb`, `#rrggbb`, `rgba()`) |
 | `z.spur([[0, 0], [5, 1], [9, 0.3]])` | Wert über absolute Zeit, weich verbunden |
 
+Bewegung über die Zeit – **immer diese Helfer statt `z.t` direkt**, dann ist jede Schleife nahtlos:
+
+| | |
+|---|---|
+| `z.takt(periode, versatz)` | 0…1 Sägezahn mit etwa dieser Periode (Sekunden). In einer Schleife wird die Periode so gerundet, dass sie ganzzahlig in die Gesamtdauer passt |
+| `z.schwingen(periode, versatz)` | −1…1 Sinus, ebenso schleifensicher (Wellen, Schaukeln, Flackern) |
+| `z.rauschen(x, y, tempo)` | weiches Rauschen 0…1, das mit der Zeit wandert, schleifensicher (Wolken, Schlieren, Flammen) |
+
+`P.funkeln` ist schon schleifensicher. Ohne Schleife (`schleife: false`) darf man auch `z.t` direkt benutzen.
+
 **Faustregel:** Alles, was sich zwischen Phasen ändert, über `z.mix`/`z.farbe` ausdrücken – dann gibt es nie Sprünge.
-Bei `z.mix` mit Funktionen darauf achten, dass der Endwert einer Phase zum Startwert der nächsten passt.
+Bei `z.mix` mit Funktionen darauf achten, dass der Endwert einer Phase zum Startwert der nächsten passt – in einer
+Schleife auch der Endwert der letzten Phase zum Startwert der ersten.
 
 ## P – Zeichenhelfer (alle Koordinaten im Raster)
 
@@ -60,11 +71,14 @@ Licht: `P.leuchten(x, y, r, f, stärke)` (additiver Lichthof) · `P.strahl(x0, y
 
 Teilchen: `P.schwarm(n, (i, a, b, c) => { …; return sichtbar; })` – ruft die Funktion für i = 0…n-1 mit drei festen
 Zufallszahlen a, b, c ∈ [0,1) auf und zählt, wie oft `true` zurückkam (→ HUD-Zahl). Muster für Teilchen, die durchlaufen:
-`const s = (z.t * tempo / weg + a) % 1;` → Position = Start + s · Weg. Mengen über die Phase steuern: `if (c > menge) return false;`.
+`const s = z.takt(weg / tempo * (0.8 + 0.4 * b), a);` → Position = Start + s · Weg. Mengen über die Phase steuern:
+`if (c > menge) return false;`.
 `P.funkeln(x, y, t, seed, f)` – ein Glitzerpunkt, der unregelmäßig aufblitzt (gibt 1 zurück, wenn gerade hell).
 
 Text im Raster: `P.schrift('100°C', x, y, f, { mitte, rechts, skala: 2, alpha })` – 3×5-Pixelschrift (A–Z, ÄÖÜ, 0–9,
-`. , : - + = / ° % ( ) ! ? → ← ↑ ↓ ·`, tiefgestellt ₀–₉, hochgestellt ⁰–⁹). Ein Zeichen = 4 Punkte breit, 5 hoch.
+`. , : - + = / ° % ( ) ! ? → ← ↑ ↓ ·`, tiefgestellt ₀–₉, hochgestellt ⁰–⁹). Ein Zeichen = 4 Punkte breit, 5 hoch
+(Umlaute 7 hoch). **Platz einplanen:** Breite = 4 · Zeichen − 1, also bei 100 Spalten höchstens ~12 Zeichen pro Beschriftung,
+neben einer Lupe eher 8. Lieber kurze Wörter (`DAMPF`, `pH 7`) als Phrasen.
 
 Rechnen: `P.zufall(i, salz)` (fest, 0…1) · `P.rauschen(x, y, z)` (weiches Rauschen 0…1) · `P.fbm(x, y, z, oktaven)` ·
 `P.glatt(x)` (Smoothstep) · `P.klemme(x, a, b)` · `P.lerp(a, b, f)` · `P.welle(t, periode, phase)` (−1…1) ·
@@ -76,6 +90,16 @@ Bereiche: `P.ausschnitt(x, y, r, () => …)` (kreisförmig beschneiden, z. B. Lu
 Daneben geht jede normale Canvas-2D-Anweisung auf `g` (`g.beginPath()`, `g.quadraticCurveTo(…)`, `g.fill()` …).
 **Achtung:** Die P-Helfer setzen `g.fillStyle`/`g.strokeStyle`. Wer danach selbst `g.fillRect` aufruft, setzt die Farbe
 direkt davor neu – oder benutzt gleich `P.rechteck(…, farbe)`.
+
+## Rastergröße
+
+| Einsatz | Raster | Hinweis |
+|---|---|---|
+| Standard: Handy, iPad, MP4 hochkant, Smartboard mit Code rechts | 100 × 125 | Bühne 4:5 |
+| Smartboard/Beamer **ohne** Code-Fenster, MP4 quer | 160 × 100 oder 140 × 100 | Bühne füllt die Breite; Bildaufbau breiter planen |
+| Sehr feine Szene | bis 130 × 160 | Objekte trotzdem ≥ 20 Punkte |
+
+Bei einem Querraster im Hochformat bleibt oben eine schmale Bühne – das Format nach dem Haupteinsatz wählen.
 
 ## Code-Abschnitte
 

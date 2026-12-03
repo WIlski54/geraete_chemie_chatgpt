@@ -77,7 +77,19 @@
     const w = gewichte(t);
     let i = PH.findIndex(p => t < p.ende);
     if (i < 0) i = PH.length - 1;
-    const prog = k => klemme((t - PH[k].start) / PH[k].dauer);
+    // bei Schleife: die Lage von t (t, t ± DAUER), die der Phase am nächsten liegt – sonst springt es an der Naht
+    const tFuer = k => {
+      if (!LOOP) return t;
+      const p = PH[k]; let best = t, bd = Infinity;
+      for (const tt of [t, t + DAUER, t - DAUER]) {
+        const d = tt < p.start ? p.start - tt : tt > p.ende ? tt - p.ende : 0;
+        if (d < bd) { bd = d; best = tt; }
+      }
+      return best;
+    };
+    const prog = k => klemme((tFuer(k) - PH[k].start) / PH[k].dauer);
+    const periode = per => LOOP ? DAUER / Math.max(1, Math.round(DAUER / per)) : per;   // passt in die Schleife
+    const takt = (per, versatz = 0) => (((t / periode(per) + versatz) % 1) + 1) % 1;
     // Werte je Phase auflösen: fehlende Phasen übernehmen den Wert der vorigen (sonst der nächsten)
     const aufloesen = obj => PH.map((p, k) => {
       for (let j = k; j >= 0; j--) if (PH[j].id in obj) return { v: obj[PH[j].id], k: j };
@@ -89,6 +101,14 @@
       t, dauer: DAUER, i, phase: PH[i], phasen: PH, gewichte: w,
       lokal: t - PH[i].start, fortschritt: prog(i),
       w: id => w[idx(id)],
+      _prog: prog,
+      takt,                                                          // 0…1 Sägezahn, schleifensicher
+      schwingen: (per, versatz = 0) => Math.sin(takt(per, versatz) * Math.PI * 2),   // −1…1, schleifensicher
+      rauschen(x, y = 0, tempo = 1) {                                // weiches Rauschen, das mit der Zeit wandert
+        if (!LOOP) return rauschen(x, y, t * tempo);
+        const r = tempo * DAUER / (2 * Math.PI), th = 2 * Math.PI * t / DAUER;
+        return rauschen(x, y + Math.cos(th) * r, 13.7 + Math.sin(th) * r);
+      },
       einblend: id => klemme(2 * w[idx(id)] - 1),   // für Texte: nacheinander statt übereinander überblenden
       p: id => prog(idx(id)),
       mix(obj) { const r = aufloesen(obj); let s = 0; for (let k = 0; k < PH.length; k++) if (w[k] > 0) s += w[k] * wert(r[k], k); return s; },
@@ -177,7 +197,9 @@
     },
     funkeln(x, y, t, seed = 0, f = '#ffffff') {   // ein Glitzerpunkt; gibt 1 zurück, wenn er gerade sichtbar ist
       const a = hash(seed, 7), b = hash(seed, 11);
-      const v = Math.pow(Math.max(0, Math.sin(t * (2.5 + a * 5) + b * 6.283)), 8);
+      let om = 2.5 + a * 5;
+      if (LOOP) om = 2 * Math.PI * Math.max(1, Math.round(om * DAUER / (2 * Math.PI))) / DAUER;   // schleifensicher
+      const v = Math.pow(Math.max(0, Math.sin(t * om + b * 6.283)), 8);
       if (v < 0.04) return 0;
       g.save(); g.globalAlpha = v; P.pixel(x, y, f); g.restore();
       return v > 0.3 ? 1 : 0;
@@ -242,7 +264,7 @@
   }
   function codeZeile(z) {   // gleitende Zeilenposition (für Markierung und Scrollen)
     let s = 0;
-    PH.forEach((p, k) => { if (z.gewichte[k] > 0) { const [a, b] = abschnitt(p.id); s += z.gewichte[k] * (a + klemme((z.t - p.start) / p.dauer) * (b - a - 0.5)); } });
+    PH.forEach((p, k) => { if (z.gewichte[k] > 0) { const [a, b] = abschnitt(p.id); s += z.gewichte[k] * (a + z._prog(k) * (b - a - 0.5)); } });
     return s;
   }
 
@@ -314,7 +336,7 @@
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     g.fillStyle = '#000'; g.fillRect(0, 0, COLS, ROWS);
     let werte = {};
-    try { werte = S.zeichne(g, z, P) || {}; fehler = null; }
+    try { werte = S.zeichne(g, z, P) || {}; fehler = null; window.__fehler = ''; }
     catch (e) { if (!fehler) console.error(e); fehler = e; window.__fehler = String(e && e.stack || e); }
     g.restore();
     if (!LOOP) {   // ohne Schleife: weich auf- und abblenden
@@ -441,7 +463,7 @@
 
   // ------------------------------------------------------------------ Export (Bild für Bild, für MP4 und Prüfbilder)
   window.PR = {
-    dauer: DAUER, fps: FPS, phasen: PH.map(p => ({ id: p.id, name: p.name, start: p.start, ende: p.ende })),
+    dauer: DAUER, fps: FPS, schleife: LOOP, phasen: PH.map(p => ({ id: p.id, name: p.name, start: p.start, ende: p.ende })),
     bild(t, art = 'jpeg') { Z.fps = FPS; render(t); return cv.toDataURL('image/' + art, 0.93); },
     fehler: () => window.__fehler || '',
   };
