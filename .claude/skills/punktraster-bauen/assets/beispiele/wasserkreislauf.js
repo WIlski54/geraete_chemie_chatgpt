@@ -28,7 +28,8 @@ const SZENE = {
     // die Wolke entsteht über dem Meer, der Wind treibt sie zum Berg
     const wolkeX = z.mix({ verdunsten: 80, kondensieren: p => 80 - 6 * p,
       niederschlag: p => P.lerp(74, 28, P.glatt(p / 0.4)), abfliessen: 28 });
-    const wolkeGr = z.mix({ verdunsten: 0, kondensieren: p => 0.1 + 0.9 * P.glatt(p / 0.8),
+    const wolkeGr = z.mix({ verdunsten: 0,
+      kondensieren: p => 0.1 + 0.9 * P.glatt(p / 0.8),
       niederschlag: p => 1 - 0.75 * P.glatt((p - 0.5) / 0.5), abfliessen: 0 });
     const regenMenge = z.mix({ kondensieren: 0, abfliessen: 0,
       niederschlag: p => P.glatt((p - 0.3) / 0.15) * (1 - P.glatt((p - 0.85) / 0.15)) });
@@ -93,7 +94,9 @@ function meer(g, z, P, sonne) {
     P.rechteck(x, welle, 1, Math.ceil(boden(x)) - welle + 1, tief);
     P.pixel(x, welle, 'rgba(170,225,250,0.75)');
     // die Sonne spiegelt sich: Glitzern unter der Sonne
-    if (Math.abs(x - 84) < 9 && sonne > 0.4) P.funkeln(x, welle + (x % 3), z.t, x, '#fff3c8');
+    if (Math.abs(x - 84) < 9 && sonne > 0.4) {
+      P.funkeln(x, welle + (x % 3), z.t, x, '#fff3c8');
+    }
   }
 }
 
@@ -228,14 +231,17 @@ function teilchenLupe(g, z, P, wolkeX) {
   const tropf = z.mix({ verdunsten: 0, niederschlag: 1, abfliessen: 0,
     kondensieren: p => P.glatt((p - 0.15) / 0.55) });
   const fallen = z.mix({ verdunsten: 0, niederschlag: 1, abfliessen: 0 });
-  const zx = z.mix({ verdunsten: 72, kondensieren: wolkeX, niederschlag: 30, abfliessen: 44 });
-  const zy = z.mix({ verdunsten: 74, kondensieren: 34, niederschlag: 52, abfliessen: 66 });
+  const zx = z.mix({ verdunsten: 72, kondensieren: wolkeX,
+    niederschlag: 30, abfliessen: 44 });
+  const zy = z.mix({ verdunsten: 74, kondensieren: 34,
+    niederschlag: 52, abfliessen: 66 });
   const d = Math.hypot(zx - mx, zy - my) || 1;
   const rand = [mx + (zx - mx) / d * (r + 1), my + (zy - my) / d * (r + 1)];
   P.linie(rand[0], rand[1], zx, zy, 'rgba(200,230,240,0.3)');
   P.kreis(zx, zy, 1.2, 'rgba(230,245,250,0.6)');
   P.kreis(mx, my, r + 1, '#0a1216');
-  const tropfen = [[-1, -1], [1, -1], [-2, 1], [0, 1], [2, 1]];   // Form eines Tröpfchens
+  // Form eines Tröpfchens aus fünf Teilchen
+  const tropfen = [[-1, -1], [1, -1], [-2, 1], [0, 1], [2, 1]];
   P.ausschnitt(mx, my, r, () => {
     for (let i = 0; i < 15; i++) {
       // flüssig: dicht beieinander, sie gleiten aneinander vorbei
