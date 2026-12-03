@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITEL}}</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #050607; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: manipulation; cursor: pointer; }
+  #steuer { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+    display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: 96vw;
+    padding: 6px; border-radius: 12px; background: rgba(10, 13, 16, .82); border: 1px solid #252d35;
+    font: 14px ui-monospace, "SF Mono", Menlo, Consolas, monospace; transition: opacity .35s; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  #steuer.weg { opacity: 0; pointer-events: none; }
+  #steuer button { font: inherit; color: #cfd6dc; background: transparent; border: 1px solid transparent; border-radius: 8px;
+    padding: 8px 11px; cursor: pointer; min-height: 40px; }
+  #steuer button:hover { border-color: #33404b; }
+  #steuer button.an { color: #0b0e12; background: #e3a15b; }
+  #phasen { display: flex; gap: 2px; flex-wrap: wrap; }
+  body.export #steuer { display: none; }
+  body.eingebettet #steuer button { padding: 5px 8px; min-height: 32px; font-size: 12px; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="{{TITEL}}"></canvas>
+<div id="steuer" class="weg">
+  <button id="bPlay" title="Abspielen/Pause (Leertaste)">❚❚</button>
+  <span id="phasen"></span>
+  <button id="bCode" title="Code-Fenster (C)">code</button>
+  <button id="bVoll" title="Vollbild (F)">⛶</button>
+</div>
+<script id="szene">
+{{SZENE}}
+</script>
+<script>
+{{ENGINE}}
+</script>
+</body>
+</html>
