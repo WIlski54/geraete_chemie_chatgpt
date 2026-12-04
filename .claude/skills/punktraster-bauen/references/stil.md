@@ -1,7 +1,7 @@
 # Stil: Punktraster
 
 Ziel ist der Eindruck einer **leuchtenden Punktwand**, auf der eine kleine, stimmungsvolle Szene lebt. Was die Engine
-festlegt (Punktform, Schein, Vignette, HUD, Code-Fenster), ist erledigt; dieses Blatt regelt, **was in die Szene kommt**.
+festlegt (Punktform, Schein, Vignette, LED-Wand, HUD), ist erledigt; dieses Blatt regelt, **was in die Szene kommt**.
 
 ## Bildaufbau
 - **Ein Hauptobjekt**, groß und mittig oder im goldenen Schnitt (Becherglas, Baum, Vulkan, Zelle …). Mindestens 20–30 Punkte
@@ -34,6 +34,6 @@ So verbinden Schüler Stoff- und Teilchenebene – das ist der didaktische Mehrw
 - HUD-Statuszeile kleinschreiben wie Programmausgabe: `herbst    blätter 45    wind 3.0 m/s`.
 - `notiz`: ein Merksatz je Phase, fachlich exakt, Schülersprache, ≤ 60 Zeichen.
 
-## Code-Fenster
-Der Code ist Teil der Ästhetik und darf gelesen werden: deutsche Kommentare, die erklären, **was im Bild passiert**
-(„// das Eis schwimmt oben, weil es eine geringere Dichte hat“), sprechende Namen, kurze Zeilen, ein Abschnitt je Phase.
+## Code
+Kein Code-Fenster im Bild (Stephans Vorgabe). Den Code trotzdem lesbar halten: deutsche Kommentare, die erklären, **was im
+Bild passiert** („// das Eis schwimmt oben, weil es eine geringere Dichte hat“), sprechende Namen, ein Abschnitt je Phase.

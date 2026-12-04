@@ -17,6 +17,8 @@
     glimmen: 0.30,            // farbiger Schein unter den Punkten
     bloom: 0.16,              // Überstrahlen heller Stellen
     vignette: 0.45,
+    wand: 0.05,               // leere LED-Punkte rund um die Bühne (füllt den restlichen Bildschirm)
+    umgebung: 0.32,           // Farbschein der Szene auf diesen Punkten
   }, S.stil || {});
   const MONO = 'ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
   const CODEFARBEN = { text: '#c9d1d9', kw: '#e3a15b', fn: '#f2f2f2', zahl: '#8fc1ff', str: '#a8d8a0',
@@ -27,6 +29,7 @@
   const buf = mk(COLS, ROWS), g = buf.getContext('2d');
   const glowC = mk(Math.max(2, Math.ceil(COLS / 3)), Math.max(2, Math.ceil(ROWS / 3))), gg = glowC.getContext('2d');
   let stageC = mk(1, 1), sg = stageC.getContext('2d'), maske = mk(1, 1);
+  let wandMaske = null, umgC = null, ug = null;   // LED-Wand außerhalb der Bühne
 
   // ------------------------------------------------------------------ Zeitleiste
   const PH = S.phasen.map(p => Object.assign({}, p));
@@ -270,7 +273,8 @@
 
   // ------------------------------------------------------------------ Zustand, Layout
   const Z = {
-    code: Q.get('code') !== '0' && S.code !== false,
+    // Code-Fenster nur auf Wunsch: SZENE.code = true oder ?code=1
+    code: Q.get('code') === '1' || (S.code === true && Q.get('code') !== '0'),
     hud: Q.get('hud') !== '0',
     layout: Q.get('layout') || 'auto',
     t: Math.max(0, parseFloat(Q.get('t')) || 0),
@@ -313,6 +317,21 @@
       }
       m.fill();
     });
+    // LED-Wand: dieselben Punkte im selben Raster über den ganzen Bildschirm, außerhalb der Bühne
+    wandMaske = null;
+    const frei = st.x > 1 || st.y > 1 || st.x + st.w < W - 1 || (!code && st.y + st.h < H - 1);
+    if (frei) {
+      wandMaske = mk(W, H); umgC = mk(W, H); ug = umgC.getContext('2d');
+      const wm = wandMaske.getContext('2d');
+      const x0 = st.x - Math.ceil(st.x / cs) * cs, y0 = st.y - Math.ceil(st.y / csy) * csy;
+      wm.fillStyle = '#fff'; wm.beginPath();
+      for (let y = y0 + csy / 2; y < H; y += csy) for (let x = x0 + cs / 2; x < W; x += cs) {
+        if (x > st.x && x < st.x + st.w && y > st.y && y < st.y + st.h) continue;
+        if (code && x > code.x && y > code.y) continue;
+        wm.moveTo(x + r, y); wm.arc(x, y, r, 0, Math.PI * 2);
+      }
+      wm.fill();
+    }
   }
 
   function groesse() {
@@ -354,6 +373,14 @@
 
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = ST.hintergrund; ctx.fillRect(0, 0, cv.width, cv.height);
+    if (wandMaske) {   // leere Punkte rundum, schwach eingefärbt vom Licht der Szene
+      ug.globalCompositeOperation = 'source-over'; ug.globalAlpha = 1; ug.clearRect(0, 0, cv.width, cv.height);
+      ug.imageSmoothingEnabled = true; ug.drawImage(glowC, 0, 0, cv.width, cv.height);
+      ug.globalCompositeOperation = 'destination-in'; ug.drawImage(wandMaske, 0, 0);
+      ctx.globalAlpha = ST.wand; ctx.drawImage(wandMaske, 0, 0);
+      ctx.globalAlpha = ST.umgebung; ctx.drawImage(umgC, 0, 0);
+      ctx.globalAlpha = 1;
+    }
     ctx.save();
     ctx.beginPath(); ctx.rect(st.x, st.y, st.w, st.h); ctx.clip();
     ctx.imageSmoothingEnabled = true;
@@ -377,7 +404,7 @@
   }
 
   function hud(z, werte) {
-    const { st } = L, fs = Math.max(11, st.w * 0.0195), m = st.w * 0.022;
+    const { st } = L, basis = Math.min(st.w, st.h), fs = Math.max(11, basis * 0.0195), m = basis * 0.022;
     ctx.font = `${fs}px ${MONO}`; ctx.textBaseline = 'top';
     // oben rechts: Zeit
     ctx.textAlign = 'right';
@@ -513,6 +540,8 @@
     [...phasenBox.children].forEach((b, k) => b.classList.toggle('an', k === i));
   }, 200);
   bPlay.onclick = e => { e.stopPropagation(); umschalten(); };
+  const codeErlaubt = S.code === true || Q.get('code') === '1';
+  if (!codeErlaubt) bCode.style.display = 'none';
   bCode.onclick = e => { e.stopPropagation(); Z.code = !Z.code; layout(); ui(); zeichneJetzt(); };
   bVoll.onclick = e => { e.stopPropagation(); vollbild(); };
   function vollbild() {   // in eingeschränkten Rahmen (Artifact, iframe) kann Vollbild verweigert werden – dann still ignorieren
@@ -532,7 +561,7 @@
     else if (k === 'ArrowLeft') setzeZeit(jetztT() - 2);
     else if (k === 'Home' || k === 'r') setzeZeit(0);
     else if (/^[1-9]$/.test(k) && PH[+k - 1]) { const p = PH[+k - 1]; setzeZeit(p.start + (+k === 1 && !LOOP ? 0 : Math.min(U / 2, p.dauer / 2))); }
-    else if (k === 'c') { Z.code = !Z.code; layout(); }
+    else if (k === 'c' && codeErlaubt) { Z.code = !Z.code; layout(); }
     else if (k === 'h') Z.hud = !Z.hud;
     else if (k === 'f') vollbild();
     else return;

@@ -13,8 +13,8 @@
 | Flimmern | Hohe Frequenzen, Teilchen springen zwischen Rasterzellen hin und her | Langsamer, weniger Teilchen, Positionen mit `Math.round` nur bei 2×2-Teilchen |
 | HUD-Zeile abgeschnitten | > ~55 Zeichen | Weniger/kürzere Einträge |
 | Pixelschrift-Beschriftung überdeckt Objekte | Zu viele Zeichen (4 Punkte je Zeichen) | ≤ 8–12 Zeichen, Platz im Szenenplan reservieren |
-| Code-Zeilen rechts abgeschnitten (`bauen.py` meldet „über 90 Zeichen“) | Lange Zeilen | Umbrechen – der Code ist Teil des Bildes |
-| Code-Fenster scrollt wild | Anker `// @id` fehlen oder stehen nicht in Phasenreihenfolge | Je Phase genau einen Anker, in Reihenfolge |
+| Breite schwarze/LED-Ränder am Smartboard | Raster passt nicht zum Bildschirm | Raster nach Hauptbildschirm wählen (api.md → Rastergröße) |
+| Nur mit `code: true`: Code-Zeilen abgeschnitten, Fenster scrollt wild | Zeilen > 90 Zeichen; Anker `// @id` fehlen/falsche Reihenfolge | Umbrechen; je Phase ein Anker, in Reihenfolge |
 | Engine startet nicht (`render.py`: „Seite nicht bereit“) | Syntaxfehler in szene.js oder `</script` im Text | HTML im Browser öffnen, Konsole lesen; `node --check szene.js` |
 | Rote Fehlermeldung im Bild | Laufzeitfehler in `zeichne` (Meldung steht im Bild und in `render.py --info`) | Zeile beheben, neu bauen |
 | Fachlich schief | Plateaus, Reihenfolgen, Farben (Indikatoren, Flammenfärbung) nicht geprüft | Vor dem Bauen im Szenenplan klären; Werte im HUD gegenprüfen |

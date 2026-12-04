@@ -8,13 +8,13 @@ Eine Szene ist eine Datei mit `const SZENE = { … }` und beliebigen Hilfsfunkti
 ```js
 const SZENE = {
   titel: 'Vom Eis zum Dampf',          // Browser-Tab (und <title>)
-  datei: 'wasser.js',                  // Name in der Kopfzeile des Code-Fensters
+  datei: 'wasser.js',                  // nur für das (optionale) Code-Fenster
   signatur: '@chemie.gsm',             // Zeile über der Statuszeile (weglassen = keine)
   raster: { spalten: 100, zeilen: 125 },   // Seitenverhältnis der Bühne (siehe „Rastergröße“)
   schleife: false,                     // Standard true: nahtloser Loop; false: Ablauf mit Ab-/Aufblende
   uebergang: 1.6,                      // Sekunden Überblendung zwischen Phasen (< kürzeste Phase)
   fps: 30,                             // Anzeige „running · 30 fps“ und Export
-  code: true,                          // Code-Fenster standardmäßig an
+  code: false,                         // Standard: kein Code-Fenster; true nur, wenn ausdrücklich gewünscht
   titelImBild: false,                  // Titel oben links ins HUD schreiben
   stil: { punkt: 0.42, glimmen: 0.30, bloom: 0.16, vignette: 0.45 },   // nur in Ausnahmefällen ändern
   phasen: [
@@ -93,15 +93,17 @@ direkt davor neu – oder benutzt gleich `P.rechteck(…, farbe)`.
 
 ## Rastergröße
 
-| Einsatz | Raster | Hinweis |
+| Hauptbildschirm | Raster | Video (`--format auto`) |
 |---|---|---|
-| Standard: Handy, iPad, MP4 hochkant, Smartboard mit Code rechts | 100 × 125 | Bühne 4:5 |
-| Smartboard/Beamer **ohne** Code-Fenster, MP4 quer | 160 × 100 oder 140 × 100 | Bühne füllt die Breite; Bildaufbau breiter planen |
-| Sehr feine Szene | bis 130 × 160 | Objekte trotzdem ≥ 20 Punkte |
+| Smartboard, Beamer (16:9) | 160 × 90 | 1920 × 1080 |
+| iPad, allgemein (passt überall ordentlich) | 100 × 125 | 1536 × 1920 |
+| Handy-Video hochkant (TikTok, Reels) | 90 × 160 | 1080 × 1920 |
 
-Bei einem Querraster im Hochformat bleibt oben eine schmale Bühne – das Format nach dem Haupteinsatz wählen.
+Was die Bühne nicht ausfüllt, wird mit leeren LED-Punkten aufgefüllt, die das Licht der Szene schwach aufnehmen
+(`stil.wand`, `stil.umgebung`). Objekte unabhängig vom Raster ≥ 20 Punkte groß; bei 160 × 90 ist die Höhe knapp –
+Hauptobjekt eher breit anlegen, HUD braucht die unteren ~12 Zeilen.
 
-## Code-Abschnitte
+## Code-Fenster (optional, nur mit `code: true`)
 
 Ein Kommentar `// @<phasen-id> – Beschreibung` markiert den Beginn des Abschnitts zu dieser Phase. Während der Phase
 wandert die Markierung (helle Zeile) durch den Abschnitt bis zum nächsten Anker; das Fenster scrollt mit.
@@ -109,8 +111,9 @@ Reihenfolge der Abschnitte = Reihenfolge der Phasen, dann scrollt es ohne Sprün
 
 ## Steuerung und URL-Parameter
 
-Tastatur: Leertaste/K Pause · ←/→ ±2 s · 1–9 Phase · R/Pos1 Anfang · C Code-Fenster · H HUD · F Vollbild.
-Maus/Touch: Tippen = Pause/Weiter, Bedienleiste erscheint (Phasen-Knöpfe, code, Vollbild).
-URL: `?t=12` Startzeit · `?pause=1` · `?code=0` · `?hud=0` · `?layout=hoch|quer` · `?export&w=1080&h=1920` (für render.py).
+Tastatur: Leertaste/K Pause · ←/→ ±2 s · 1–9 Phase · R/Pos1 Anfang · H HUD · F Vollbild (C Code-Fenster, falls erlaubt).
+Maus/Touch: Tippen = Pause/Weiter, oben erscheint die Bedienleiste (Abspielen, Phasen-Knöpfe, Vollbild).
+URL: `?t=12` Startzeit · `?pause=1` · `?hud=0` · `?code=1` · `?export&w=1920&h=1080` (für render.py).
 
-Layout automatisch: hochkant (Handy, iPad hochkant) Bühne oben, Code unten; quer (Smartboard) Bühne links, Code rechts.
+Die Bühne wird immer so groß wie möglich mittig gezeigt, der Rest ist LED-Wand. Mit Code-Fenster: hochkant Code unten,
+quer Code rechts.

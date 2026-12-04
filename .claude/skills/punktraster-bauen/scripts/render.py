@@ -6,8 +6,9 @@ Aufrufe:
   python render.py <datei.html> --bogen <bild.jpg>             Kontaktbogen: Mitte jeder Phase + jeder Übergang
   python render.py <datei.html> --mp4 <film.mp4>               Video (H.264, 30 fps)
 
-Optionen: --format hoch|quer (1080×1920 bzw. 1920×1080, Standard hoch), --breite/--hoehe (eigene Größe),
-          --ohne-code (nur die Punktszene), --fps 30, --runden 1 (Szene so oft wiederholen), --start/--ende (Ausschnitt)
+Optionen: --format auto|hoch|quer (auto = passend zum Raster der Szene, lange Seite 1920; hoch = 1080×1920,
+          quer = 1920×1080 – der Rest wird mit LED-Wand gefüllt), --breite/--hoehe (eigene Größe),
+          --mit-code (Code-Fenster einblenden), --fps 30, --runden 1 (Szene so oft wiederholen), --start/--ende
 Braucht: ffmpeg (nur für --mp4), Python-Pakete websocket-client und Pillow.
 """
 import argparse
@@ -68,7 +69,7 @@ class Seite:
             sys.exit("Kein Browser gefunden (Edge/Chrome/Chromium). Pfad notfalls in PT_BROWSER setzen.")
         self.port = freier_port()
         self.tmp = tempfile.mkdtemp(prefix="punktraster_")
-        url = Path(html).resolve().as_uri() + f"?export&w={w}&h={h}" + ("" if code else "&code=0")
+        url = Path(html).resolve().as_uri() + f"?export&w={w}&h={h}" + ("&code=1" if code else "&code=0")
         flags = ["--no-sandbox", "--disable-dev-shm-usage"] if os.name != "nt" else []
         self.proc = subprocess.Popen([
             exe, "--headless=new", f"--remote-debugging-port={self.port}", "--remote-allow-origins=*",
@@ -135,6 +136,18 @@ def _gibt(ImageFont, f):
         return False
 
 
+def raster_format(html):
+    """Videogröße passend zum Raster der Szene: lange Seite 1920, gerade Zahlen (für H.264)."""
+    import re
+    m = re.search(r"raster\s*:\s*\{\s*spalten\s*:\s*(\d+)\s*,\s*zeilen\s*:\s*(\d+)", Path(html).read_text(encoding="utf8"))
+    sp, ze = (int(m.group(1)), int(m.group(2))) if m else (100, 125)
+    if ze >= sp:
+        h = 1920; w = round(1920 * sp / ze / 2) * 2
+    else:
+        w = 1920; h = round(1920 * ze / sp / 2) * 2
+    return w, h
+
+
 def bogen_zeiten(info):
     zeiten, namen = [], []
     for k, p in enumerate(info["phasen"]):
@@ -156,19 +169,22 @@ def main():
     ap.add_argument("--out", default="")
     ap.add_argument("--bogen", default="")
     ap.add_argument("--mp4", default="")
-    ap.add_argument("--format", choices=["hoch", "quer"], default="hoch")
+    ap.add_argument("--format", choices=["auto", "hoch", "quer"], default="auto")
     ap.add_argument("--breite", type=int)
     ap.add_argument("--hoehe", type=int)
-    ap.add_argument("--ohne-code", action="store_true")
+    ap.add_argument("--mit-code", action="store_true")
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--runden", type=int, default=1)
     ap.add_argument("--start", type=float, default=0.0)
     ap.add_argument("--ende", type=float, default=0.0)
     a = ap.parse_args()
 
-    w, h = (1080, 1920) if a.format == "hoch" else (1920, 1080)
+    if a.format == "auto":
+        w, h = raster_format(a.html)
+    else:
+        w, h = (1080, 1920) if a.format == "hoch" else (1920, 1080)
     w, h = a.breite or w, a.hoehe or h
-    s = Seite(a.html, w, h, not a.ohne_code)
+    s = Seite(a.html, w, h, a.mit_code)
     try:
         info = s.js("({dauer: PR.dauer, schleife: PR.schleife, phasen: PR.phasen, fehler: PR.fehler()})")
         if info.get("fehler"):
