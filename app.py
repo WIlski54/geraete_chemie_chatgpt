@@ -52,6 +52,25 @@ app.config.update(
 )
 socketio = SocketIO(app, async_mode="threading")
 
+
+class _WebSocketHinterProxy:
+    """Traefik (der Proxy von Coolify) meldet WebSocket-Anfragen mit „X-Forwarded-Proto: wss“. Socket.IO vergleicht
+    dann „wss://domain“ mit der Herkunft des Browsers „https://domain“, lehnt ab („Not an accepted origin“) und alles
+    läuft nur über Polling. Hier wird wss/ws als https/http gelesen – vor Socket.IO, ohne Einstellung in Coolify."""
+
+    def __init__(self, wsgi):
+        self.wsgi = wsgi
+
+    def __call__(self, environ, start_response):
+        proto = environ.get('HTTP_X_FORWARDED_PROTO')
+        if proto:
+            environ['HTTP_X_FORWARDED_PROTO'] = ','.join(
+                {'wss': 'https', 'ws': 'http'}.get(p.strip().lower(), p.strip()) for p in proto.split(','))
+        return self.wsgi(environ, start_response)
+
+
+app.wsgi_app = _WebSocketHinterProxy(app.wsgi_app)   # umschließt auch die Socket.IO-Middleware
+
 AI_CLIENT = genai.Client(api_key=GEMINI_API_KEY) if genai and GEMINI_API_KEY else None
 
 teacher_action_tokens: set[str] = set()
