@@ -16,6 +16,7 @@ Interaktives Chemie-Arbeitsblatt für den Klassenunterricht in Jahrgang 7.
 - zeitlich begrenzte KI-Gruppenfreigaben mit Funktionsauswahl, Gruppen-/Einzellimits und dauerhafter Sofortsperre
 - automatische Schüler-Zwischensicherung im Browser und auf dem App-Server samt Sitzungswiederaufnahme
 - zusätzliche manuelle Schüler-JSON-Sicherung und temporäre serverseitige Unterrichtssitzungen
+- 3D-Popup-Buch „Das lebendige Labor“ unter `/static/popupbuch/index.html` (Quellen und Bauanleitung in `popupbuch/`)
 - geprüfte, verschlüsselte Langzeitsicherung auf dem Schul-IServ per WebDAV mit anschließender Datenbereinigung
 
 ## Lokal starten
