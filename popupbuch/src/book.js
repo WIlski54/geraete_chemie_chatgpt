@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { V, clamp, lerp, smooth, seg, rng, rod, spring } from './kit.js';
 import { canvas, tex, SERIF } from './textures.js';
+import { PLACE, animalLine, plantLine, inset } from './outline.js';
 
 export const W = 10, H = 14, T = 1.05, C = 0.16, O = 0.3, S2 = 0.9; // Blattbreite, -höhe, halbe Dicke, Deckel, Überstand, halber Rücken
 const PIV = C + T;
@@ -79,6 +80,22 @@ function pageArt(side) {
   });
 }
 
+// Zweite Doppelseite: Stich der Zelle, der beim Aufklappen vom 3D-Modell abgelöst wird
+function cellArt(side) {
+  return canvas(1024, 1434, (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, w, 0), a = side < 0 ? ['#efdfbd', '#f6ebcf', '#d9c49a'] : ['#d9c49a', '#f6ebcf', '#efdfbd']; bg.addColorStop(0, a[0]); bg.addColorStop(side < 0 ? 0.75 : 0.25, a[1]); bg.addColorStop(1, a[2]); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    const r = rng(side + 23); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(120,84,40,${r() * 0.05})`; g.beginPath(); g.arc(r() * w, r() * h, r() * 5, 0, 7); g.fill(); }
+    g.strokeStyle = g.fillStyle = INK; g.lineWidth = 2; g.strokeRect(34, 34, w - 68, h - 68); g.lineWidth = 0.8; g.strokeRect(43, 43, w - 86, h - 86);
+    const u = w / W, [cx, cz] = PLACE[side < 0 ? 'tier' : 'pflanze'], X = (x) => (side < 0 ? w : 0) + (cx + x) * u, Y = (z) => h / 2 + (cz + z) * u, L = side < 0 ? animalLine(0.1) : plantLine(0.1);
+    const loop = (P, lw) => { g.lineWidth = lw; g.beginPath(); P.forEach((p, i) => (i ? g.lineTo(X(p.x), Y(p.z)) : g.moveTo(X(p.x), Y(p.z)))); g.closePath(); g.stroke(); }, el = (x, z, rx, rz, rot, lw) => { g.lineWidth = lw; g.beginPath(); g.ellipse(X(x), Y(z), rx * u, rz * u, rot, 0, 7); g.stroke(); };
+    loop(inset(L, 0.14), 3); loop(inset(L, 0.42), 1.6); loop(inset(L, 0.7), 1);
+    if (side < 0) { for (const k of [1.75, 1.6]) el(0.75, -2, k, k, 0, 1.6); el(0.8, -2.3, 0.5, 0.5, 0, 1.4); el(2.1, 1.7, 1.6, 0.8, -0.5, 1.8); for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(X(0.75), Y(-2), (2.05 + i * 0.28) * u, 1.95, 4.2); g.stroke(); g.beginPath(); g.arc(X(-1.4), Y(1.1), (0.9 + i * 0.2) * u, 1.5, 3.1); g.stroke(); } }
+    else { el(0.35, -0.6, 2.3, 2.7, 0, 1.8); el(-2.05, 3.05, 1.15, 1.15, 0, 1.8); el(1.35, 3.5, 1.5, 0.8, 0.1, 1.8); for (const [x, z, q] of [[-3, -1.2, 1.5], [-2.7, -3.6, 1], [-0.4, -4.1, 0], [1.9, -4, 0.3], [3.2, -2, 1.6], [3.2, 0.8, 1.6]]) el(x, z, 0.75, 0.4, q, 1.4); }
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `700 66px ${SERIF}`; g.fillText(side < 0 ? 'Die tierische Zelle' : 'Die pflanzliche Zelle', w / 2, h / 2 + 5.78 * u);
+    g.font = `italic 27px ${SERIF}`; g.fillText(side < 0 ? 'Tafel III. Modell, nicht maßstäblich' : 'Tafel IV. Modell, nicht maßstäblich', w / 2, h / 2 + 6.2 * u);
+  });
+}
+
 // ---------- Geometrie einer Hälfte ----------
 const NU = 56, NV = 5;
 function halfGeos() {
@@ -137,7 +154,7 @@ export class Book {
     // lose Blätter
     this.sheets = []; const sm = new THREE.MeshStandardMaterial({ map: tex(canvas(256, 360, (g, w, h) => { g.fillStyle = '#f1e3c2'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(74,52,33,.5)'; for (let y = 40; y < h - 30; y += 11) g.fillRect(26, y, w - 52 - (y % 7 === 0 ? 70 : 0), 2.4); }), { srgb: true }), roughness: 0.9, side: THREE.DoubleSide });
     for (let i = 0; i < 11; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 22, 4), sm); m.castShadow = m.receiveShadow = true; this.group.add(m); this.sheets.push(m); }
-    this.#tiles(TX);
+    this.#tiles(TX); this.#leaf(TX);
     this.glow = new THREE.PointLight('#ffd9a0', 0, 22, 1.6); this.glow.position.set(0, 2.4, 0); this.group.add(this.glow);
     this.last = -1; this.set(0);
   }
@@ -157,6 +174,24 @@ export class Book {
     const c = new THREE.Color(); list.forEach((t, i) => { c.set(t.tone ? '#cdbb94' : t.r > 0.8 ? '#1d4f5c' : '#2f7a78').offsetHSL((t.r - 0.5) * 0.02, 0, (t.r - 0.5) * 0.07); m.setColorAt(i, c); });
     m.castShadow = false; m.receiveShadow = true; m.frustumCulled = false; this.group.add(m); this.tiles = m; this.tileList = list; this.tileK = -1;
     // messingfarbener Fugengrund erscheint mit den Fliesen
+  }
+  #leaf(TX) { // das Blatt, das beim Umblättern wandert: vorn die alte rechte, hinten die neue linke Seite
+    const mk = (side) => new THREE.MeshStandardMaterial({ map: tex(cellArt(side), { srgb: true, aniso: 16 }), roughness: 0.92, bumpMap: TX.fibre, bumpScale: 0.35 });
+    const R = this.halves[0].pg, L = this.halves[1].pg; this.art = [[R.material, L.material], [mk(1), mk(-1)]];
+    const nx = this.lx = 40, nz = this.lz = 6, f = new THREE.PlaneGeometry(1, 1, nx, nz), b = new THREE.BufferGeometry(), U = f.attributes.uv, V2 = new Float32Array(U.count * 2); for (let i = 0; i < U.count; i++) { V2[i * 2] = 1 - U.getX(i); V2[i * 2 + 1] = U.getY(i); }
+    b.setAttribute('position', f.attributes.position); b.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(U.count * 3), 3)); b.setAttribute('uv', new THREE.BufferAttribute(V2, 2)); const ix = Array.from(f.index.array); for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; } b.setIndex(ix);
+    this.leaf = [new THREE.Mesh(f, this.art[0][0]), new THREE.Mesh(b, this.art[1][1])]; for (const m of this.leaf) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.visible = false; this.group.add(m); } this.turnK = -1; this.turn(0);
+  }
+  turn(k) { // 0: erste Doppelseite, 1: zweite Doppelseite
+    if (k === this.turnK) return; this.turnK = k; const [R, L] = this.halves; R.pg.material = this.art[k > 0 ? 1 : 0][0]; L.pg.material = this.art[k >= 1 ? 1 : 0][1];
+    const on = k > 0 && k < 1; for (const m of this.leaf) m.visible = on; if (!on) return;
+    const [f, b] = this.leaf.map((m) => m.geometry), Q = f.attributes.position, N = this.lx, e = smooth(k), w = smooth(Math.min(k, 1 - k) / 0.2), bend = Math.sin(Math.PI * k), y0 = C + T * 0.3 + 0.02, dl = W / N; let x = 0, y = 0;
+    for (let c = 0; c <= N; c++) {
+      const u = c / N, sgn = e < 0.5 ? 1 : -1, fx = sgn * u * W, fy = surfaceY(u * W) + 0.03;
+      for (let r = 0; r <= this.lz; r++) { const v = r / this.lz, flut = Math.sin(k * 22 + v * 2.4) * 0.16 * u * u * w * bend, lag = (v - 0.5) * 0.5 * bend * u; Q.setXYZ(r * (N + 1) + c, lerp(fx, x, w) + lag, Math.max(lerp(fy, y0 + y, w) + flut, fy * (1 - w * 0.6)), (v - 0.5) * H); }
+      const psi = Math.PI * e - bend * (1.25 * u * u + 0.12) + bend * 0.4 * (1 - u); x += Math.cos(psi) * dl; y += Math.sin(psi) * dl;
+    }
+    Q.needsUpdate = true; f.computeVertexNormals(); const A = f.attributes.normal.array, B = b.attributes.normal; for (let i = 0; i < A.length; i++) B.array[i] = -A[i]; B.needsUpdate = true;
   }
   setTiles(k) { // 0..1 Welle vom Falz nach außen
     if (k === this.tileK) return; this.tileK = k; this.tiles.visible = k > 0;

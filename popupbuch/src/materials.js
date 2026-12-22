@@ -59,6 +59,7 @@ export function makeMaterials(T) {
       totalEmissiveRadiance += vColor.rgb * (0.10 + 0.55 * sf * sf * sf);`);
   };
   reg('soft', soft, { noAO: true });
+  const peb = P({ roughness: 0.38, clearcoat: 0.4, clearcoatRoughness: 0.3, map: T.pebble, bumpMap: T.pebble, bumpScale: 3 }); peb.onBeforeCompile = soft.onBeforeCompile; reg('pebble', peb, { noAO: true }); // Membranfläche aus dicht gepackten Köpfen
   const mem = P({ roughness: 0.1, transparent: true, depthWrite: false, side: THREE.FrontSide, envMapIntensity: 1.3, iridescence: 0.7, iridescenceIOR: 1.4 });
   glassPatch(mem, 0.02, 0.5, 2.6);
   reg('membrane', mem, { cast: false, receive: false, order: 6, noAO: true });

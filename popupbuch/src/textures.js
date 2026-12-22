@@ -91,6 +91,7 @@ export function makeTextures() {
     T.edge = tex(rgb(N, (x, y, i, o) => { const v = 0.6 + a[i] * 0.42 + (b[i] - 0.5) * 0.22; o[0] = v; o[1] = v * 0.93; o[2] = v * 0.8; }), { srgb: true, repeat: [1, 1] });
     T.edgeB = tex(gray(N, (x, y, i) => a[i]), { repeat: [1, 1] });
   }
+  T.pebble = tex(gray(256, (x, y) => { let m = 0; for (const [a, b] of [[0, 0], [0.5, 0.5]]) { const u = ((x / 64 + a + 0.5) % 1) - 0.5, v = ((y / 64 + b + 0.5) % 1) - 0.5; m = Math.max(m, 1 - (u * u + v * v) / 0.27); } return 0.42 + 0.58 * Math.sqrt(clamp(m)); }), { srgb: true, repeat: [1, 1] });
   T.blob = tex(canvas(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 6, 64, 64, 64); r.addColorStop(0, 'rgba(0,0,0,.85)'); r.addColorStop(0.45, 'rgba(0,0,0,.45)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }));
   return T;
 }

@@ -116,6 +116,8 @@ export class Flight {
   idle() { this.state = 'kolben'; }
   home(t) { if (this.state === 'aus') return; if (this.state === 'flug') { this.state = 'heim'; this.tH = t; for (const c of this.cells) { c.from = c.pos.clone(); c.fs = c.g.scale.x; } } }
   hide() { this.state = 'aus'; for (const c of this.cells) c.g.visible = false; }
+  land() { // vor dem Umblättern: erst hinter das Buch, dann in die neuen Seiten eintauchen
+    if (this.state === 'aus') return; this.state = 'landung'; for (const c of this.cells) { c.from = c.pos.clone(); c.fs = c.g.scale.x; c.sunk = false; } }
   boil(t) { if (this.state !== 'flug') return 0; const x = t - this.t0; return smooth(x / 0.8) * (1 - smooth((x - 4.6) / 1.2)); }
   update(t, dt, cam, calm = 1) {
     if (this.state === 'aus') return; const { x, y, z, s, dims: D } = this.F, p = V(), q = V(), tan = V(), u = V(), up = V(0, 1, 0), rgt = V(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
@@ -123,6 +125,12 @@ export class Flight {
       c.g.visible = true; const a = t * 0.9 + c.i * Math.PI, inF = p.set(x + Math.cos(a) * 0.72 * s, y + (D.y + D.level * 0.52 + Math.sin(t * 1.3 + c.i * 2) * 0.22) * s, z + Math.sin(a) * 0.72 * s).clone(), s0 = 0.2 * s / 0.72; let sc = s0, st = 1;
       if (this.state === 'kolben') { c.pos.copy(inF); }
       else if (this.state === 'heim') { const k = smooth((t - this.tH) / 1.5), top = q.set(x, y + (D.y + D.H) * s + 1.2, z); p.copy(c.from).lerp(top, smooth(k * 1.35)); p.y += Math.sin(Math.PI * Math.min(1, k * 1.35)) * 1.8; if (k > 0.74) p.lerp(inF, (k - 0.74) / 0.26); c.pos.copy(p); sc = lerp(c.fs, s0, smooth(k * 1.25)); }
+      else if (this.state === 'landung') {
+        const sd = c.i ? 1 : -1, k = smooth(this.P / 2.5), s2 = clamp((this.P - 2.9 - c.i * 0.12) / 1.25), k2 = smooth(s2); p.copy(c.from).lerp(q.set(sd * 4.7, 8.0 + Math.sin(t * 1.1 + c.i) * 0.3, -9.3), k); p.y += Math.sin(Math.PI * Math.min(1, this.P / 2.5)) * 1.6; p.x = lerp(p.x, sd * 5, k2); p.z = lerp(p.z, -0.55, k2); p.y = lerp(p.y + Math.sin(Math.PI * k2) * 1.2, -1.6, s2 ** 2.2);
+        c.pos.copy(p); sc = lerp(c.fs, c.size, smooth(this.P / 1.4)) * (1 + 0.25 * s2); tan.set(0, 0, 0);
+        if (!c.sunk && p.y < 1.9 && s2 > 0.3) { c.sunk = true; this.onSink?.(c); for (let i = 0; i < 170; i++) { const r = this.sp.r, e = r() * 6.283, o = 1.5 + r() * 5; this.sp.add(q.set(p.x + Math.cos(e) * 1.4, 1.4, p.z + Math.sin(e) * 1.4), u.set(Math.cos(e) * o, 1.5 + r() * 5, Math.sin(e) * o * 1.15), c.col, 0.9 + r() * 1.5, 0.2 + r() * 0.34, 1.3); } }
+        if (s2 >= 1) sc = 1e-4;
+      }
       else {
         const tt = (t - this.t0 - c.delay), d = this.dist(tt); if (tt <= 0) { c.pos.copy(inF); } else {
           this.at(d, p); this.at(d + 0.15, q); tan.copy(q).sub(p).normalize(); const free = smooth((d - this.dNeck - 1) / 7), w = clamp(tt / 0.7); rgt.crossVectors(tan, up).normalize(); const h = d * 0.42 + c.i * Math.PI; u.crossVectors(rgt, tan).normalize();
@@ -137,7 +145,7 @@ export class Flight {
       u.copy(cam.position).sub(c.pos).normalize().multiplyScalar(0.6).addScaledVector(up, 0.74); u.x += Math.sin(t * 0.7 + c.i * 2) * 0.24; u.z += Math.cos(t * 0.53 + c.i) * 0.14; if (this.state === 'flug') u.addScaledVector(tan, -0.18); u.normalize();
       qa.setFromUnitVectors(up, u); qb.setFromAxisAngle(up, t * (c.i ? -0.2 : 0.24) + c.i * 0.4); c.g.quaternion.copy(qa).multiply(qb);
       const wb = 1 + Math.sin(t * 3.4 + c.i * 2) * 0.014; c.g.position.copy(c.pos); c.g.scale.set(sc / Math.sqrt(st) * wb, sc * Math.sqrt(st) / wb, sc / Math.sqrt(st) * wb);
-      if (this.state !== 'kolben' && dt > 0 && sc > 0.35) { c.acc += dt * 85 * calm; while (c.acc > 1) { c.acc--; const r = this.sp.r; q.set(r() - 0.5, r() - 0.5, r() - 0.5).normalize().multiplyScalar(1.45 * sc * (0.5 + r() * 0.5)); u.copy(q).multiplyScalar(0.25); q.add(c.pos).addScaledVector(tan, -1.0 * sc); this.sp.add(q, u, r() < 0.25 ? new THREE.Color('#fff0c4') : c.col, 1.5 + r() * 2.0, 0.12 + r() * r() * 0.36, 0.04); } }
+      if (this.state !== 'kolben' && dt > 0 && sc > 0.35 && c.pos.y > 1.2) { c.acc += dt * 85 * calm; while (c.acc > 1) { c.acc--; const r = this.sp.r; q.set(r() - 0.5, r() - 0.5, r() - 0.5).normalize().multiplyScalar(1.45 * sc * (0.5 + r() * 0.5)); u.copy(q).multiplyScalar(0.25); q.add(c.pos).addScaledVector(tan, -1.0 * sc); this.sp.add(q, u, r() < 0.25 ? new THREE.Color('#fff0c4') : c.col, 1.5 + r() * 2.0, 0.12 + r() * r() * 0.36, 0.04); } }
     }
   }
 }

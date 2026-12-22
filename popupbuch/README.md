@@ -2,6 +2,8 @@
 
 Ein 3D-Popup-Buch im Browser: Das Buch klappt auf, eine Laborlandschaft mit DNA-Doppelhelix, Glasgeräten und Akademie wächst heraus, dann steigen eine tierische und eine pflanzliche Zelle aus dem Erlenmeyerkolben und fliegen um das Buch.
 
+Auf der zweiten Doppelseite stehen beide Zellen groß nebeneinander. Von dort führt eine Reise mit der Kamera hinein: sechs Stationen in der Tierzelle, fünf in der Pflanzenzelle.
+
 Die fertige Seite ist eine einzige Datei: `static/popupbuch/index.html`. Sie läuft auch per Doppelklick ohne Server. In der Flask-App liegt sie unter `/static/popupbuch/index.html` und braucht keinen Login.
 
 ## Bedienung
@@ -10,7 +12,11 @@ Die fertige Seite ist eine einzige Datei: `static/popupbuch/index.html`. Sie lä
 | --- | --- |
 | Buch antippen | öffnet das Buch, die Zellen starten von selbst |
 | Gegenstand antippen | Infokarte |
-| Zelle antippen | Zelle schwebt nach vorn und bleibt dort, bis die Karte zu ist |
+| Zelle antippen | Zelle schwebt nach vorn und bleibt dort, bis die Karte zu ist; „In die Zelle hineinfliegen“ startet die Reise |
+| „Umblättern: Reise in die Zelle“ | Labor klappt ein, das Blatt wendet, die Zellen landen und wachsen |
+| Zellbestandteil antippen | fliegt hin oder zeigt eine Karte |
+| „Weiter“, Pfeil zurück, × | Stationen der Reise, zurück zum Buch |
+| Tasten: Bild auf/ab, Pfeile, Esc | umblättern, Stationen wechseln, Reise beenden |
 | Kolben antippen, „Zellen neu starten“ | Flug beginnt von vorn |
 | Ziehen, zwei Finger oder Mausrad | drehen und zoomen |
 | Knöpfe unten rechts | Ansicht zurücksetzen, Ton an/aus, Buch schließen |
@@ -22,8 +28,9 @@ Ist im Gerät „Bewegung reduzieren“ eingestellt, läuft alles ruhiger ab.
 ```sh
 npm ci
 npm run build                 # schreibt ../static/popupbuch/index.html
-node tools/test.mjs maus      # ebenso: touch, ruhig, ton
+node tools/test.mjs maus      # ebenso: touch, ruhig, ton, zelle, zelletouch, zellezu
 node tools/shot.mjs bilder 1366x1024 12.6 19
+node tools/reise.mjs bilder 1366x1024 b p2.7 tier3 pflanze1   # Zellseite, Umblättern, Stationen
 ```
 
 Für die Prüfwerkzeuge muss Playwright mit Chromium verfügbar sein; es steht absichtlich nicht in `package.json`. Mit `SEITE=/pfad/datei.html` prüfen sie eine andere Datei.
@@ -33,7 +40,9 @@ Für die Prüfwerkzeuge muss Playwright mit Chromium verfügbar sein; es steht a
 - `src/main.js`: Ablauf, Kamera, Eingabe. Jede Stellung ist eine Funktion der Zeit, deshalb läuft das Buch auch rückwärts zu.
 - `src/book.js`, `room.js`, `dna.js`, `academy.js`, `glass.js`, `symbols.js`: Szene
 - `src/cells.js`: beide Zellen, Funkenspur und Flugbahn
-- `src/info.de.js`: alle Kartentexte
+- `src/outline.js`, `organelles.js`, `cellworld.js`: die großen Zellen der zweiten Doppelseite
+- `src/tour.js`: Kamerafahrt und Blickpunkte der Reise
+- `src/info.de.js`: alle Texte der Karten und Stationen
 - `src/sound.js`: Klänge, live im Browser erzeugt
 
 Modelle, Texturen und Töne entstehen im Code. Es gibt keine Anfragen an fremde Server und keine Cookies. Verwendet wird three.js (MIT-Lizenz).
@@ -42,5 +51,6 @@ Modelle, Texturen und Töne entstehen im Code. Es gibt keine Anfragen an fremde 
 
 - Geprüft in Chromium mit Software-Grafik, nicht auf einem echten iPad und nicht in Safari.
 - Der Ton wurde nur gemessen, nicht angehört.
-- Die Kartentexte sind nicht fachlich gegengelesen.
+- Die Zahlen der Reise sind per Websuche belegt (`facts.md`), aber kein Text ist fachlich gegengelesen.
+- Die Zellseite ist aufwendiger als das Labor. Auf schwachen Geräten sinkt automatisch die Bildschärfe.
 - Größen sind nicht maßstäblich. Die Farben der Zellbestandteile sind gewählt, nicht natürlich.

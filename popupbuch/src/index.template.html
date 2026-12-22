@@ -11,7 +11,9 @@
 <canvas id="bild" aria-label="3D-Popup-Buch: Aus dem Buch klappt ein Labor auf, zwei Zellen fliegen darum herum"></canvas>
 <div id="rand"></div>
 <div id="hinweis">Tippe auf das Buch</div>
-<section id="karte" hidden aria-live="polite"><button id="k-zu" aria-label="Karte schließen">×</button><h2 id="k-titel"></h2><p id="k-text"></p><ul id="k-farben"></ul><button id="k-neu" hidden>Zellen neu starten</button></section>
+<section id="karte" hidden aria-live="polite"><button id="k-zu" aria-label="Karte schließen">×</button><h2 id="k-titel"></h2><p id="k-text"></p><ul id="k-farben"></ul><button id="k-neu" class="tun" hidden>Zellen neu starten</button><button id="k-rein" class="tun" hidden>In die Zelle hineinfliegen</button></section>
+<section id="reise" hidden aria-live="polite"><button id="r-zu" aria-label="Reise beenden">×</button><h2 id="r-titel"></h2><p id="r-text"></p><div id="r-leiste"><button id="r-vor" aria-label="Vorige Station" title="Vorige Station"><svg viewBox="0 0 24 24"><path d="m14.500 5.500-6.500 6.500 6.500 6.500"/></svg></button><span id="r-stand"></span><button id="r-weiter" class="tun"></button></div></section>
+<div id="seiten" hidden><button id="s-zelle">Umblättern: Reise in die Zelle</button><button id="s-labor">Zurück zum Labor</button><button id="s-tier">Reise durch die Tierzelle</button><button id="s-pflanze">Reise durch die Pflanzenzelle</button></div>
 <nav id="knoepfe">
 <button id="haus" aria-label="Ansicht zurücksetzen" title="Ansicht zurücksetzen"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4.5l8 7M6.5 10v9h11v-9"/></svg></button>
 <button id="ton" aria-label="Ton" aria-pressed="true" title="Ton ausschalten"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="an" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="aus" d="m16 9.500 5 5m0-5-5 5"/></svg></button>

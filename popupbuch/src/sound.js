@@ -16,5 +16,12 @@ export class Sound {
   rise(k) { this.go((t) => { this.hiss(t, 500, 1700, 0.28, 0.24, 1.4); this.note(t + 0.02, 260 + ((k * 137) % 300), 0.2, 0.2, 'triangle', 520 + ((k * 137) % 300)); }); }
   bubble() { this.go((t) => { for (let i = 0; i < 34; i++) { const f = 260 + Math.random() * 520; this.note(t + Math.random() * 3.6, f, 0.09, 0.07, 'sine', f * 1.9); } }); }
   pop(i) { this.go((t) => { this.note(t, i ? 240 : 320, 0.16, 0.6, 'sine', i ? 720 : 960); this.hiss(t, 900, 3200, 0.5, 0.26); [0, 4, 7, 12, 16].forEach((s, k) => this.note(t + 0.08 + k * 0.07, (i ? 587 : 698) * 2 ** (s / 12), 1.1, 0.12, 'triangle')); }); }
+  page() { this.go((t) => { this.hiss(t, 700, 2600, 0.9, 0.2, 0.7); this.hiss(t + 0.75, 2400, 600, 0.6, 0.16, 0.8); this.note(t + 1.25, 110, 0.2, 0.2, 'sine', 62); }); }
+  sink(i) { this.go((t) => { this.note(t, i ? 300 : 360, 0.5, 0.4, 'sine', 90); for (let k = 0; k < 9; k++) { const f = 300 + Math.random() * 500; this.note(t + 0.2 + Math.random() * 0.8, f, 0.1, 0.09, 'sine', f * 1.8); } }); }
+  fly() { this.go((t) => { this.hiss(t, 180, 620, 1.9, 0.2, 0.9); [392, 494, 587].forEach((f, i) => this.note(t + 1.5 + i * 0.13, f, 1.1, 0.07, 'triangle')); }); }
+  dive(on) { // gedämpftes Rauschen, solange man in der Zelle ist
+    const c = this.ctx; if (!c || !!this.amb === !!on) return; if (!on) { const a = this.amb; this.amb = null; a.g.gain.setTargetAtTime(0.0001, c.currentTime, 0.4); a.s.stop(c.currentTime + 2.5); return; }
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain(); s.buffer = this.noise; s.loop = true; f.type = 'lowpass'; f.frequency.value = 300; l.frequency.value = 0.13; lg.gain.value = 110; l.connect(lg).connect(f.frequency); g.gain.value = 0.0001; g.gain.setTargetAtTime(0.15, c.currentTime, 0.9); s.connect(f).connect(g).connect(this.out); s.start(); l.start(); this.amb = { s, g };
+  }
   tick() { this.go((t) => this.note(t, 880, 0.12, 0.26, 'triangle', 1175)); }
 }
