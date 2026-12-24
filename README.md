@@ -17,6 +17,7 @@ Interaktives Chemie-Arbeitsblatt für den Klassenunterricht in Jahrgang 7.
 - automatische Schüler-Zwischensicherung im Browser und auf dem App-Server samt Sitzungswiederaufnahme
 - zusätzliche manuelle Schüler-JSON-Sicherung und temporäre serverseitige Unterrichtssitzungen
 - 3D-Popup-Buch „Das lebendige Labor“ unter `/static/popupbuch/index.html` (Quellen und Bauanleitung in `popupbuch/`)
+- 3D-Popup-Buch „Die Laborkiste“ zum Einstieg in die Laborgeräte (Jahrgang 7) unter `/static/laborkiste/index.html`
 - geprüfte, verschlüsselte Langzeitsicherung auf dem Schul-IServ per WebDAV mit anschließender Datenbereinigung
 
 ## Lokal starten

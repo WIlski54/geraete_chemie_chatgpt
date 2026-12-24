@@ -4,7 +4,7 @@ THREE.ShaderChunk.opaque_fragment = 'outgoingLight = min(vec3(4.5), outgoingLigh
 export const mats = {};
 export const uni = { time: { value: 0 }, lit: { value: 0 }, flame: { value: 0 } };
 
-function glassPatch(m, base, edge, power = 2.2) {
+export function glassPatch(m, base, edge, power = 2.2) {
   m.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
       float fr = pow(1.0 - saturate(abs(dot(normalize(vViewPosition), normal))), ${power.toFixed(2)});

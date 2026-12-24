@@ -175,6 +175,7 @@ canvas.addEventListener('pointermove', (e) => {
   else { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (pinch) act().zo -= Math.log(d / pinch); pinch = d; if (mid && !tour.on) { const k = 0.028 * Math.exp(C.zo); C.tx = clamp(C.tx - (m[0] - mid[0]) * k, -9, 9); C.ty = clamp(C.ty + (m[1] - mid[1]) * k, -4, 7); } mid = m; moved = 99; }
 });
 const up = (e) => { if (!ptr.has(e.pointerId)) return; const single = ptr.size === 1; ptr.delete(e.pointerId); pinch = 0; mid = null; if (single && moved < 9 && e.type === 'pointerup') tap(e.clientX, e.clientY); };
+canvas.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); sound.unlock(); }, { passive: false }); // sonst trifft derselbe Tipp noch die gerade erschienene Karte
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); act().zo += e.deltaY * 0.0011; }, { passive: false });
 function home() { Object.assign(C, { az: 0, el: 0, zo: 0, vaz: 0, vel: 0, tx: 0, ty: 0 }); Object.assign(tour.off, { az: 0, el: 0, zo: 0, vaz: 0, vel: 0 }); }

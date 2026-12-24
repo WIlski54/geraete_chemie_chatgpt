@@ -12,7 +12,7 @@ export const slope = (x) => (surfaceY(x + 0.05) - surfaceY(x - 0.05)) / 0.1;
 
 const GOLD = '#d8a94a';
 
-function ornament(g, w, h) { // goldene Prägung, weiß auf schwarz
+export function goldFrame(g, w, h) { // Rahmen und Ecken der goldenen Prägung, weiß auf schwarz
   g.strokeStyle = g.fillStyle = '#fff'; g.lineJoin = g.lineCap = 'round';
   const fr = (m, lw) => { g.lineWidth = lw; g.strokeRect(m, m, w - 2 * m, h - 2 * m); };
   fr(58, 7); fr(74, 2.5); fr(112, 2.5);
@@ -24,7 +24,9 @@ function ornament(g, w, h) { // goldene Prägung, weiß auf schwarz
     g.beginPath(); g.moveTo(18, 214); g.bezierCurveTo(18, 264, 66, 264, 62, 226); g.bezierCurveTo(58, 206, 36, 214, 44, 230); g.stroke();
     g.restore();
   }
-  const cx = w / 2, cy = h * 0.535; // Mitte: Lorbeer, Atom, Erlenmeyerkolben mit Helix
+}
+function ornament(g, w, h) {
+  goldFrame(g, w, h); const cx = w / 2, cy = h * 0.535; // Mitte: Lorbeer, Atom, Erlenmeyerkolben mit Helix
   for (const s of [-1, 1]) for (let i = 0; i < 17; i++) {
     const a = Math.PI / 2 + s * (0.16 + i * 0.147), R = 282, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R;
     for (const o of [-1, 1]) { g.save(); g.translate(x, y); g.rotate(a - s * Math.PI / 2 * 0.98 + Math.PI + o * 0.62 + (s > 0 ? Math.PI : 0) * 0); g.scale(1, 0.36); g.beginPath(); g.arc(-26, 0, 27, 0, 7); g.fill(); g.restore(); }
@@ -121,18 +123,18 @@ function layoutHalf(G, sgn, s) { // s: 0 geschlossen (flach), 1 offen (gewölbt)
 const hexShape = (r) => { const s = new THREE.Shape(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; i ? s.lineTo(r * Math.cos(a), r * Math.sin(a)) : s.moveTo(r * Math.cos(a), r * Math.sin(a)); } return s; };
 
 export class Book {
-  constructor(TX) {
+  // cover: Prägung, spine: Rückentitel, art: je Doppelseite eine Funktion (Seite -1/1) -> Canvas
+  constructor(TX, { base = '#0f4a50', cover = ornament, spine = 'LABOR', art = [pageArt, cellArt], tiles = true } = {}) {
     this.group = new THREE.Group(); this.TX = TX;
-    const base = '#0f4a50';
-    const front = leather(TX, 1024, 1428, base, ornament);
+    const front = leather(TX, 1024, 1428, base, cover);
     const back = leather(TX, 512, 714, base, (g, w, h) => { g.strokeStyle = '#fff'; g.lineWidth = 3; g.strokeRect(28, 28, w - 56, h - 56); });
     const spineM = leather(TX, 1024, 200, base, (g, w, h) => { // u läuft am Rücken entlang
       g.fillStyle = g.strokeStyle = '#fff';
       for (let i = 0; i <= 5; i++) { const x = 60 + i * (w - 120) / 5; g.fillRect(x - 13, 0, 4, h); g.fillRect(x + 9, 0, 4, h); }
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 58px ${SERIF}`; g.fillText('LABOR', w / 2, h / 2 + 4);
-      for (const i of [0.5, 1.5, 3.5, 4.5]) { const x = 60 + i * (w - 120) / 5; g.save(); g.translate(x, h / 2); g.lineWidth = 4; for (let k = 0; k < 3; k++) { g.rotate(Math.PI / 3); g.beginPath(); g.ellipse(0, 0, 40, 14, 0, 0, 7); g.stroke(); } g.beginPath(); g.arc(0, 0, 7, 0, 7); g.fill(); g.restore(); }
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 58px ${SERIF}`; g.fillText(spine, w / 2, h / 2 + 4);
+      for (const i of spine.length > 6 ? [0.5, 4.5] : [0.5, 1.5, 3.5, 4.5]) { const x = 60 + i * (w - 120) / 5; g.save(); g.translate(x, h / 2); g.lineWidth = 4; for (let k = 0; k < 3; k++) { g.rotate(Math.PI / 3); g.beginPath(); g.ellipse(0, 0, 40, 14, 0, 0, 7); g.stroke(); } g.beginPath(); g.arc(0, 0, 7, 0, 7); g.fill(); g.restore(); }
     });
-    const paper = (side) => new THREE.MeshStandardMaterial({ map: tex(pageArt(side), { srgb: true, aniso: 16 }), roughness: 0.92, bumpMap: TX.fibre, bumpScale: 0.35 });
+    const paper = (side) => new THREE.MeshStandardMaterial({ map: tex(art[0](side), { srgb: true, aniso: 16 }), roughness: 0.92, bumpMap: TX.fibre, bumpScale: 0.35 });
     const edge = new THREE.MeshStandardMaterial({ map: TX.edge, bumpMap: TX.edgeB, bumpScale: 1.4, roughness: 0.9, color: '#f3dfb6', side: THREE.DoubleSide });
     this.halves = [1, -1].map((sgn) => {
       const g = new THREE.Group(), G = halfGeos(); g.position.y = PIV; const inner = new THREE.Group(); inner.position.y = -PIV; g.add(inner);
@@ -154,7 +156,7 @@ export class Book {
     // lose Blätter
     this.sheets = []; const sm = new THREE.MeshStandardMaterial({ map: tex(canvas(256, 360, (g, w, h) => { g.fillStyle = '#f1e3c2'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(74,52,33,.5)'; for (let y = 40; y < h - 30; y += 11) g.fillRect(26, y, w - 52 - (y % 7 === 0 ? 70 : 0), 2.4); }), { srgb: true }), roughness: 0.9, side: THREE.DoubleSide });
     for (let i = 0; i < 11; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 22, 4), sm); m.castShadow = m.receiveShadow = true; this.group.add(m); this.sheets.push(m); }
-    this.#tiles(TX); this.#leaf(TX);
+    if (tiles) this.#tiles(TX); this.#leaf(TX, art[1]);
     this.glow = new THREE.PointLight('#ffd9a0', 0, 22, 1.6); this.glow.position.set(0, 2.4, 0); this.group.add(this.glow);
     this.last = -1; this.set(0);
   }
@@ -175,8 +177,8 @@ export class Book {
     m.castShadow = false; m.receiveShadow = true; m.frustumCulled = false; this.group.add(m); this.tiles = m; this.tileList = list; this.tileK = -1;
     // messingfarbener Fugengrund erscheint mit den Fliesen
   }
-  #leaf(TX) { // das Blatt, das beim Umblättern wandert: vorn die alte rechte, hinten die neue linke Seite
-    const mk = (side) => new THREE.MeshStandardMaterial({ map: tex(cellArt(side), { srgb: true, aniso: 16 }), roughness: 0.92, bumpMap: TX.fibre, bumpScale: 0.35 });
+  #leaf(TX, art) { // das Blatt, das beim Umblättern wandert: vorn die alte rechte, hinten die neue linke Seite
+    const mk = (side) => new THREE.MeshStandardMaterial({ map: tex(art(side), { srgb: true, aniso: 16 }), roughness: 0.92, bumpMap: TX.fibre, bumpScale: 0.35 });
     const R = this.halves[0].pg, L = this.halves[1].pg; this.art = [[R.material, L.material], [mk(1), mk(-1)]];
     const nx = this.lx = 40, nz = this.lz = 6, f = new THREE.PlaneGeometry(1, 1, nx, nz), b = new THREE.BufferGeometry(), U = f.attributes.uv, V2 = new Float32Array(U.count * 2); for (let i = 0; i < U.count; i++) { V2[i * 2] = 1 - U.getX(i); V2[i * 2 + 1] = U.getY(i); }
     b.setAttribute('position', f.attributes.position); b.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(U.count * 3), 3)); b.setAttribute('uv', new THREE.BufferAttribute(V2, 2)); const ix = Array.from(f.index.array); for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; } b.setIndex(ix);

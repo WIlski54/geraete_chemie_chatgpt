@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Die Laborkiste</title>
+<meta name="claude:search" content="Ein 3D-Popup-Buch für den Chemieunterricht in Klasse 7. Aus einer Kiste fliegen Laborgeräte und landen auf der Seite Gefäße. Jedes Gerät lässt sich drehen und ansehen. Nach dem eigenen Zeichnen auf Papier verwandelt es sich in eine beschriftete Strichzeichnung zum Vergleichen.">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<canvas id="bild" aria-label="3D-Popup-Buch: Aus einer Kiste steigen Laborgeräte auf und fliegen um das Buch"></canvas>
+<div id="rand"></div>
+<div id="hinweis">Tippe auf das Buch</div>
+<section id="tafel" hidden aria-live="polite"></section>
+<div id="seiten" hidden><button id="s-vor">Umblättern: Gefäße</button><button id="s-kiste">Unsere Kiste</button><button id="s-versuch">Versuch: Schwenken</button><button id="s-rueck">Zurück zur ersten Seite</button></div>
+<nav id="knoepfe">
+<button id="haus" aria-label="Ansicht zurücksetzen" title="Ansicht zurücksetzen"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4.5l8 7M6.5 10v9h11v-9"/></svg></button>
+<button id="ton" aria-label="Ton" aria-pressed="true" title="Ton ausschalten"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="an" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="aus" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
+<button id="auf" aria-label="Buch öffnen" title="Buch öffnen"><svg viewBox="0 0 24 24"><path class="auf-i" d="M12 6.500C10 5 7 4.500 3.500 4.800v13.400C7 17.900 10 18.400 12 20c2-1.600 5-2.100 8.500-1.800V4.800C17 4.500 14 5 12 6.500zM12 6.500V20"/><path class="zu-i" d="M6 4h11.500v16H6.800A1.800 1.800 0 0 1 5 18.200V5.500A1.500 1.500 0 0 1 6.500 4M5 18.200a1.800 1.800 0 0 1 1.800-1.700h10.700M9 8h5"/></svg></button>
+</nav>
+<div id="laden">Die Kiste wird gepackt …</div>
+<script>
+setTimeout(function () { // erst die Ladezeile zeigen, dann rechnen
+try {
+/*__JS__*/
+} catch (e) { var l = document.getElementById('laden'); if (l) l.textContent = 'Dieses Buch braucht 3D-Grafik (WebGL 2). Bitte öffne es in einem aktuellen Browser.'; throw e; }
+}, 60);
+</script>
+</body>
+</html>
