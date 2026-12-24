@@ -17,7 +17,7 @@ import { SEITEN, IDS, G, kurz } from './texte.de.js';
 import { PLAN, FLUG, SEITE, S, BLATT, SCHILD } from './plan.js';
 import { cover, titel, geraeteSeite } from './seiten.js';
 import { makeKiste, makeStand, makeSchild } from './kasten.js';
-import { makeBlatt, beschriften, makeHalves, halbeStoffe, setClip, verwandeln, ganz, fertig, Lichtblatt, GOLD, DAUER } from './zeichnung.js';
+import { makeBlatt, beschriften, tiefe, makeHalves, halbeStoffe, setClip, verwandeln, ganz, fertig, Lichtblatt, gold, weiss, DAUER } from './zeichnung.js';
 import { Versuch, geneigt, MENGE } from './versuch.js';
 
 const $ = (id) => document.getElementById(id), CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -67,7 +67,7 @@ const lampe = new THREE.PointLight('#fff0dc', 0, 24, 1.6); lampe.position.set(-5
 // ---------- Zeitstrahl ----------
 // T: Buch auf, Kiste springt auf, Geräte fliegen einmal ums Buch. P: Umblättern von Seite a zu Seite b. Beides läuft auch rückwärts.
 const T0 = 4.35, TD = CALM ? 2.2 : 5.4, TI = CALM ? 0.08 : 0.21, TE = T0 + (NF - 1) * TI + TD, PT = 5.1;
-const state = { T: 0, P: 0, a: 0, b: 1, now: 0, offen: false, seite: 0, modus: 'buch', id: '', jc: 0, eile: 1, dreh: 0 }, view = { ox: 0, oy: 0, fw: 1, fh: 1, D: 16, hN: 6.4, wN: 5 }, aktiv = [];
+const state = { T: 0, P: 0, a: 0, b: 1, now: 0, offen: false, seite: 0, modus: 'buch', id: '', jc: 0, eile: 1, dreh: 0 }, view = { ox: 0, oy: 0, fw: 1, fh: 1, D: 16, hN: 6.4, wN: 5, hell: 1 }, aktiv = [];
 const _p = V(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _o = V(), _a = V(), _c = new THREE.Color('#ffd98a'), YA = V(0, 1, 0), XA = V(1, 0, 0), q2 = new THREE.Quaternion(); let weit = 1;
 const landet = (d) => (state.a === 0 && d.flug >= 0 ? 2.35 + d.rang * 0.16 : 2.3 + d.k * 0.13); // ab hier kommt ein Gerät auf seiner Seite an
 function buchLage(d, T, P, t) { // Lage eines Geräts in Kiste, Flug, Schweben oder auf der Seite; liefert die Größe, 0 heißt unsichtbar
@@ -95,7 +95,7 @@ function lage(d, t, dt) {
   // Zeichenblatt: im Vordergrund genau hinter dem Gerät, sonst auf der Buchseite
   const B = d.blatt, f = merk.fertig.has(d.id), jb = smooth(d.bj), pg = d.s === state.a ? 1 - smooth(seg(P, 0.1, 0.6)) : d.s === state.b ? smooth(seg(P, 3.3, 0.8)) : 0, any = d.lk.x + d.lk.y + d.lk.z > 0 || d.K >= 0; B.visible = f ? pg > 0 || d.bj > 0 : any && d.j > 0; if (!B.visible) return;
   beschriften(d); if (f && d.K < 0) fertig(d); if (!f) { d.lu.op.value = J; if (d.K >= 0) { d.nu.op.value = J; d.P.material.opacity *= J; } } const jj = f ? jb : 1;
-  _a.set(0, -d.y0 * d.fs, 0).applyQuaternion(d.fq).add(d.fp); B.position.copy(d.bp).lerp(_a, jj); B.position.z += Math.sin(Math.PI * jj) * 2; B.quaternion.copy(d.bq).slerp(d.fq, jj); B.scale.setScalar(Math.max(0.0001, lerp(BLATT.s * pg, d.fs, jj)));
+  _a.set(0, -d.y0 * d.fs, 0).applyQuaternion(d.fq).add(d.fp); B.position.copy(d.bp).lerp(_a, jj); B.position.z += Math.sin(Math.PI * jj) * 2; B.quaternion.copy(d.bq).slerp(d.fq, jj); B.scale.setScalar(Math.max(0.0001, lerp(BLATT.s * pg / d.pz, d.fs, jj)));
   if (!f && J < 1) { _a.set(0, -d.y0, 0).multiplyScalar(s).applyQuaternion(_q).add(_p); B.position.copy(_a); B.quaternion.copy(_q); B.scale.setScalar(Math.max(s, 0.0001)); }
   d.lu.dick.value = lerp(2.1, 1, jj); d.P.material.color.setRGB(lerp(1.12, 1.15, jj), lerp(1.0, 1.12, jj), lerp(0.8, 1.05, jj)); const o = d.bj > 0.001 || !f; d.P.renderOrder = o ? 12 : 0; d.L.renderOrder = d.N.renderOrder = o ? 22 : 1; d.L.material.depthTest = !o;
 }
@@ -125,7 +125,7 @@ function blatt(dt, ziel, tempo) { // ein Schritt in Richtung Zielseite; true, we
 }
 let ruhig = 0; function vorrat(dt) { // Papier bedrucken: höchstens eine Seite je Bild, die nächste Seite schon im Voraus
   if (lade.length) { const [x, n, side] = lade.shift(); renderer.initTexture(book.druck(x.m[side > 0 ? 0 : 1], kunst(n)(side))); ruhig = 0; return; }
-  const c = hier(); ruhig = c >= 0 && state.offen && state.T >= TE ? ruhig + dt : 0; if (ruhig > 0.6 && c + 1 < SEITEN.length && !satz.some((x) => x.s === c + 1)) drucken(satz.find((x) => x.s !== c), c + 1);
+  const c = hier(); ruhig = c >= 0 && state.offen && state.T >= TE ? ruhig + dt : 0; if (ruhig > 0.6 && c + 1 < SEITEN.length && !satz.some((x) => x.s === c + 1)) drucken(satz.find((x) => x.s !== c), c + 1); else if (ruhig > 0.6) { const d = list.find((q) => q.s === c + 1 && !q.schild); if (d) aufstellen(d); }
 }
 
 // ---------- Ablauf ----------
@@ -145,12 +145,12 @@ function step(dt) {
 function fokus(dt) { // Vordergrund: Gerät heranholen, drehen, Tipps einblenden, verwandeln
   const on = !/buch|kiste|weiter/.test(state.modus); state.jc = clamp(state.jc + (on ? dt : -dt) / (CALM ? 0.8 : 1.25)); const f = Math.exp(-dt * 5);
   for (const d of aktiv) {
-    d.j = clamp(d.j + (d.jt ? dt : -dt) / (CALM ? 0.8 : 1.25)); d.bj = clamp(d.bj + (d.bt ? dt : -dt) / (CALM ? 0.8 : 1.3)); if (!d.jt && d.j <= 0) { if (d.K >= 0 || d.tipp) { d.K = -1; d.tipp = 0; ganz(d); d.lk.set(0, 0, 0, 0); d.P.material.opacity = 0; d.nu.k.value = 0; } d.yaw = d.pitch = d.front = d.sh = d.fx = 0; d.fs = 1; continue; } if (!d.jt) continue;
+    d.j = clamp(d.j + (d.jt ? dt : -dt) / (CALM ? 0.8 : 1.25)); d.bj = clamp(d.bj + (d.bt ? dt : -dt) / (CALM ? 0.8 : 1.3)); if (!d.jt && d.j <= 0) { if (d.K >= 0 || d.tipp) { d.K = -1; d.tipp = 0; ganz(d); d.lk.set(0, 0, 0, 0); d.P.material.opacity = 0; d.nu.k.value = 0; } d.yaw = d.pitch = d.front = d.sh = d.fx = 0; d.fs = 1; continue; } if (d.w && d.K < 0) tiefe(d, lerp(1, 0.4, smooth(d.front) * smooth(d.j))); if (!d.jt) continue;
     if (state.modus === 'ansehen' && !CALM && !state.dreh) d.yaw += dt * 0.35; d.yaw += d.vy; d.pitch = clamp(d.pitch + d.vp, -0.75, 1.1); d.vy *= f; d.vp *= f;
     const vorn = /zeichnen|verwandeln|vergleichen/.test(state.modus) && !state.zieht; d.front = clamp(d.front + (vorn ? dt : -dt) / 0.8); if (d.front >= 1 && vorn) { d.yaw = d.vy = d.vp = 0; d.pitch = d.w; }
     const paper = d.K >= 0; d.sh = lerp(d.sh, paper ? 0.75 : 0, 1 - Math.exp(-dt * 3));
     if (paper) { const k0 = d.K; d.K = Math.min(DAUER, d.K + dt * (CALM ? 1.5 : 1)); if (k0 < 0.7 && d.K >= 0.7) sound.schnitt(); if (k0 < 4 && d.K >= 4) sound.stift(1.4); if (k0 < 5.5 && d.K >= 5.5) sound.stift(1.2); verwandeln(d, d.K, licht); if (d.K >= DAUER && state.modus === 'verwandeln') vergleichen(d.id); }
-    else if (d.tipp || d.lk.x > 0) { const m = (a, b, r) => (a < b ? Math.min(b, a + dt / r) : b); const hb = d.zuerst || 'y'; d.lk.x = m(d.lk.x, d.tipp >= 1 ? 1 : 0, 0.8); d.lk[hb] = m(d.lk[hb], d.tipp >= 2 ? 1 : 0, 1.6); d.lk.w = m(d.lk.w, d.tipp >= 3 ? 1 : 0, 1.8); d.lu.col.value.copy(GOLD); d.lu.pen.value = 1; }
+    else if (d.tipp || d.lk.x > 0) { const m = (a, b, r) => (a < b ? Math.min(b, a + dt / r) : b); const hb = d.zuerst || 'y'; d.lk.x = m(d.lk.x, d.tipp >= 1 ? 1 : 0, 0.8); d.lk[hb] = m(d.lk[hb], d.tipp >= 2 ? 1 : 0, 1.6); d.lk.w = m(d.lk.w, d.tipp >= 3 ? 1 : 0, 1.8); d.lu.col.value.copy(gold(d)); d.lu.pen.value = 1; }
   }
   for (const d of aktiv) if (d.druck) d.druck.visible = !(d.tipp >= 3 && d.lk.w > 0 && d.K < 0);
   const d = dev[state.id]; if (d && d.K >= 0) { if (licht.o.parent !== d.g) d.g.add(licht.o); } else licht.o.visible = false;
@@ -165,7 +165,7 @@ function cam(dt) {
   look.set(C.tx, lerp(lerp(1.2, 4.3 - nar * 0.4, e), 0.9, b) + C.ty + 3.2 * mt, lerp(lerp(0, 0.2, e), 0.35, b)); camera.position.set(look.x + Math.sin(az) * Math.cos(el) * d, Math.max(1.2, look.y + Math.sin(el) * d), look.z + Math.cos(az) * Math.cos(el) * d);
   const J = smooth(state.jc), D = Math.max(view.hN / (2 * TAN * view.fh), view.wN / (wide * view.fw)); view.D = lerp(view.D, D, state.jc < 0.05 ? 1 : 1 - Math.exp(-dt * 4)); F.y = 15 + Math.max(0, view.D - 20) * 0.42; lampe.position.y = F.y + 4; if (J > 0) { fl.copy(F); cp.set(0, F.y + 0.5, F.z + view.D * Math.exp(C.fz)); camera.position.lerp(cp, J); look.lerp(fl, J); }
   if (J > 0) camera.setViewOffset(innerWidth, innerHeight, view.ox * J, view.oy * J, innerWidth, innerHeight); else if (camera.view?.enabled) camera.clearViewOffset(); camera.lookAt(look); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-  veil.visible = J > 0; if (J > 0) { const q = camera.position.distanceTo(look) + 5; veil.material.uniforms.a.value = J * J; veil.material.uniforms.m.value.set(-view.ox * J / innerWidth / 1.6, view.oy * J / innerHeight / 1.6); veil.position.copy(look).sub(camera.position).normalize().multiplyScalar(q).add(camera.position); veil.quaternion.copy(camera.quaternion); veil.scale.set(wide * q * 1.6, 2 * TAN * q * 1.6, 1); } lampe.intensity = 150 * J; dunkel.value = 1 - J;
+  veil.visible = J > 0; if (J > 0) { const q = camera.position.distanceTo(look) + 5; veil.material.uniforms.a.value = J * J; veil.material.uniforms.m.value.set(-view.ox * J / innerWidth / 1.6, view.oy * J / innerHeight / 1.6); veil.position.copy(look).sub(camera.position).normalize().multiplyScalar(q).add(camera.position); veil.quaternion.copy(camera.quaternion); veil.scale.set(wide * q * 1.6, 2 * TAN * q * 1.6, 1); } { const d = dev[state.id], h = !d ? 1 : weiss(d) ? 0.45 : d.klang === 'metall' ? 0.6 : 1; view.hell = lerp(view.hell, h, state.jc < 0.05 ? 1 : 0.08); lampe.intensity = 150 * J * view.hell; } dunkel.value = 1 - J;
   sparks.o.material.uniforms.px.value = innerHeight * renderer.getPixelRatio() / (2 * TAN);
 }
 function home() { Object.assign(C, { az: 0, el: 0, zo: 0, vaz: 0, vel: 0, tx: 0, ty: 0, fz: 0 }); for (const d of list) if (d.jt) { d.yaw = d.vy = d.vp = 0; d.pitch = d.w; } }
@@ -196,11 +196,11 @@ function zeichnen(id) {
   tafel('Zeichne auf Papier', [el('p', '', d.w ? 'Leg das Gerät aus eurer Kiste vor dich. Schau etwas von oben darauf, zeichne es mit Bleistift und schreibe den Namen dazu.' : 'Leg das Gerät aus eurer Kiste vor dich. Zeichne es mit Bleistift genau von vorn und schreibe den Namen dazu.'), ol, reihe(T, knopf('haupt', 'Ich habe gezeichnet', () => los(id), 't-los'))]); malen();
 }
 function los(id) { // jetzt erst zeigt das Buch seine Zeichnung
-  const d = dev[id]; setzen('verwandeln', [id]); d.K = 0; d.bj = d.bt = 1; d.tipp = Math.max(d.tipp, 1); d.lk.set(0, 0, 0, 0); view.hN = 8.9; view.wN = 6.6; sound.unlock();
+  const d = dev[id]; setzen('verwandeln', [id]); d.K = 0; d.bj = d.bt = 1; d.tipp = Math.max(d.tipp, 1); d.lk.set(0, 0, 0, 0); view.hN = 8.9 * d.pz; view.wN = 6.6 * d.pz; sound.unlock();
   tafel(G[id].name, [el('p', '', d.cut ? 'Stell dir vor, du schneidest das Gerät genau in der Mitte durch. Auf dem Papier bleibt nur der Rand der Schnittfläche.' : 'Stell dir vor, du drückst das Gerät ganz flach. Auf dem Papier bleiben nur die Linien, die du siehst.')]);
 }
 function vergleichen(id) {
-  const d = dev[id]; setzen('vergleichen', [id]); d.bt = 1; view.hN = 8.9; view.wN = 6.6;
+  const d = dev[id]; setzen('vergleichen', [id]); d.bt = 1; view.hN = 8.9 * d.pz; view.wN = 6.6 * d.pz;
   tafel(G[id].name, [el('p', '', 'So zeichnet es das Buch. Vergleiche mit deinem Blatt und hake ab, was stimmt.'), ...[...G[id].pruefe, 'Der Name steht richtig daneben.'].map((x) => haken(x, false)), reihe(knopf('haupt', 'Fertig', () => abschliessen(id), 't-fertig'), knopf('neben', 'Noch einmal zeigen', () => los(id), 't-nochmal'))]);
 }
 function blattZeigen(id) { const d = dev[id]; setzen('vergleichen', [id]); d.K = DAUER; d.bt = 1; verwandeln(d, DAUER, licht); vergleichen(id); }
@@ -227,7 +227,7 @@ function versuchen() {
   tafel('Versuch: Schwenken', [el('p', '', `In beiden Gläsern sind ${MENGE} ml gefärbtes Wasser. Aus welchem spritzt beim Schwenken mehr heraus? Vermute zuerst.`), reihe(...PAAR.map((id) => knopf('haupt', G[id].name, () => { tippte = id; versuch.start(); sound.unlock(); sound.wasser(); tafel('Versuch: Schwenken', [el('p', '', `Du vermutest: ${G[id].name}. Schau genau hin …`)]); }, 'v-' + id)))]);
 }
 function auswerten() { const [a, b] = versuch.G.map((q) => q.raus); tafel(tippte === 'becherglas' ? 'Richtig vermutet' : 'Anders als vermutet', [el('p', '', `Daneben gegangen: Becherglas ${a} Tropfen, Erlenmeyerkolben ${b} Tropfen.`), el('p', '', 'Beim Becherglas läuft das Wasser an der geraden Wand hoch und über den Rand. Die schräge Wand und der enge Hals des Erlenmeyerkolbens lenken fast alles zurück.'), reihe(knopf('neben', 'Noch einmal', versuchen, 'v-nochmal'), knopf('haupt', 'Zum Buch', buch, 'v-fertig'))]); }
-function knoepfe() { const m = ruhe() && state.modus === 'buch' ? 1 + state.seite : 0; if (m === knoepfe.m) return; knoepfe.m = m; ui.seiten.hidden = !m; if (!m) return; const n = state.seite, v = $('s-vor'), z = $('s-rueck'); v.hidden = n + 1 >= SEITEN.length; if (!v.hidden) v.textContent = `Weiter: ${SEITEN[n + 1].name}`; z.hidden = !n; if (n) z.textContent = `Zurück: ${SEITEN[n - 1].name}`; $('s-versuch').hidden = n !== 1; }
+function knoepfe() { const m = ruhe() && state.modus === 'buch' ? 1 + state.seite : 0; if (m === knoepfe.m) return; knoepfe.m = m; ui.seiten.hidden = !m; if (!m) return; const n = state.seite, v = $('s-vor'), z = $('s-rueck'); v.hidden = n + 1 >= SEITEN.length; if (!v.hidden) v.replaceChildren('Weiter', el('span', '', `: ${SEITEN[n + 1].name}`)); z.hidden = !n; if (n) z.replaceChildren('Zurück', el('span', '', `: ${SEITEN[n - 1].name}`)); $('s-versuch').hidden = n !== 1; }
 
 // ---------- Eingabe ----------
 const ptr = new Map(); let moved = 0, pinch = 0, mid = null; const vorn = () => /ansehen|zeichnen|vergleichen/.test(state.modus);

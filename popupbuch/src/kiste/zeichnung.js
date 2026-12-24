@@ -8,6 +8,8 @@ import { G } from './texte.de.js';
 
 export const DAUER = 7.2; // Länge der Verwandlung in Sekunden
 const GOLD = new THREE.Color('#ffc65c').multiplyScalar(2.1), INK = new THREE.Color('#1f2a3a'), n = V();
+export const weiss = (d) => d.weiss || d.klang === 'porzellan';
+const GOLDW = new THREE.Color('#d9740a'); export const gold = (d) => (weiss(d) ? GOLDW : GOLD); // auf weißem Porzellan braucht die Linie mehr Farbe
 const lineMat = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { k: { value: new THREE.Vector4() }, col: { value: INK.clone() }, op: { value: 1 }, pen: { value: 0 }, dick: { value: 1 } },
   vertexShader: 'uniform float dick; attribute vec2 off; attribute vec3 st; attribute float sd; varying vec3 s; varying float d; void main(){ s = st; d = sd; gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy + off * dick, position.z, 1.0); }',
   fragmentShader: `uniform vec4 k; uniform vec3 col; uniform float op, pen; varying vec3 s; varying float d;
@@ -22,7 +24,7 @@ const nameMat = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: 
 export function makeBlatt(d) {
   if (!paper) { paper = planeGeo(); paperT = tex(canvas(480, 640, (g, w, h) => { g.fillStyle = '#fdf9ee'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(90,130,170,.2)'; g.lineWidth = 1; for (let i = 20; i < w; i += 20) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); } for (let i = 20; i < h; i += 20) { g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } }), { srgb: true, aniso: 16 }); }
   const g = new THREE.Group(), y0 = 0.75 - d.H / 2, lm = lineMat(), nm = nameMat(), pm = new THREE.MeshBasicMaterial({ map: paperT, color: '#d9d9d9', transparent: true, opacity: 0, side: THREE.DoubleSide });
-  const P = new THREE.Mesh(paper, pm), L = new THREE.Mesh(d.lines, lm), N = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.79), nm); P.position.z = -0.03; L.position.set(0, y0, 0); N.position.set(0, -3.2, 0); g.add(P, L, N); g.visible = false;
+  const P = new THREE.Mesh(paper, pm), L = new THREE.Mesh(d.lines, lm), N = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.79), nm); const z = (d.pz = d.R > 2.6 ? 1.1 : 1); P.scale.setScalar(z); P.position.z = -0.03; L.position.set(0, y0, 0); N.position.set(0, -3.2 * z, 0); g.add(P, L, N); g.visible = false;
   Object.assign(d, { blatt: g, P, L, N, y0, lk: lm.uniforms.k.value, lu: lm.uniforms, nu: nm.uniforms }); return g;
 }
 export const beschriften = (d) => { d.nu.map.value ||= nameTex(d.id); }; // erst wenn ein Blatt gebraucht wird, spart Speicher
@@ -42,10 +44,11 @@ export class Lichtblatt { // die dünne Ebene, die das Gerät von unten nach obe
 export function verwandeln(d, K, licht) {
   const cut = smooth(seg(K, 0.7, 1.5)), off = smooth(seg(K, 2.3, 1.4)), gone = smooth(seg(K, 3.2, 1.0)), pap = smooth(seg(K, 3.0, 1.1)), ink = smooth(seg(K, 3.7, 1.0)), H = d.H + 0.5;
   licht.o.visible = K > 0.7 && K < 3.4; licht.o.scale.set(d.R * 2 + 1.2, H, 1); licht.o.position.set(0, H / 2 - 0.25, 0); licht.u.k.value = cut; licht.u.a.value = 1 - smooth(seg(K, 2.3, 0.9));
-  d.lk.set(Math.max(d.lk.x, 0), cut, cut, seg(K, 4.0, 1.5)); d.lu.col.value.copy(GOLD).lerp(INK, ink); d.lu.pen.value = 1; d.lu.op.value = 1; d.P.material.opacity = pap; d.nu.k.value = seg(K, 5.5, 1.3); d.nu.col.value.copy(INK); d.nu.op.value = 1;
+  d.lk.set(Math.max(d.lk.x, 0), cut, cut, seg(K, 4.0, 1.5)); d.lu.col.value.copy(gold(d)).lerp(INK, ink); d.lu.pen.value = 1; d.lu.op.value = 1; d.P.material.opacity = pap; d.nu.k.value = seg(K, 5.5, 1.3); d.nu.col.value.copy(INK); d.nu.op.value = 1;
   if (d.halves) { const h = K > 0.7 && K < 4.3; d.obj.visible = K <= 0.7; d.halves[0].visible = h && off < 0.999; d.halves[1].visible = h; d.halves[0].position.set(off * 2.6, off * 0.3, off * 2.4); d.halves[0].rotation.y = off * 0.5; fade(0, 1 - smooth(seg(K, 2.7, 1.0))); fade(1, 1 - gone); }
-  else { d.obj.visible = K < 4.0; d.obj.scale.z = lerp(1, 0.004, smooth(seg(K, 2.2, 1.6))); d.L.position.z = (d.vorn || 0) * d.obj.scale.z; }
+  else { d.obj.visible = K < 4.0; tiefe(d, lerp(d.w ? 0.4 : 1, 0.004, smooth(seg(K, 2.2, 1.6)))); }
 }
-export function ganz(d) { d.obj.visible = true; d.obj.scale.z = 1; d.L.position.z = d.vorn || 0; if (d.halves) for (const h of d.halves) h.visible = false; } // Gerät wieder vollständig
+export const tiefe = (d, s) => { d.obj.scale.z = s; d.L.position.z = (d.vorn || 0) * s; }; // so flach ist das Gerät gedrückt, die Linien liegen auf seiner Vorderseite
+export function ganz(d) { d.obj.visible = true; tiefe(d, 1); if (d.halves) for (const h of d.halves) h.visible = false; } // Gerät wieder vollständig
 export function fertig(d) { d.lk.set(0, 1, 1, 1); d.lu.col.value.copy(INK); d.lu.pen.value = 0; d.lu.op.value = 1; d.P.material.opacity = 1; d.nu.k.value = 1; d.nu.op.value = 1; d.nu.col.value.copy(INK); }
-export { GOLD, INK };
+export { INK };

@@ -27,18 +27,27 @@ Ist im Gerät „Bewegung reduzieren“ eingestellt, läuft alles ruhiger ab.
 
 Datei: `../static/laborkiste/index.html`, im Betrieb unter `/static/laborkiste/index.html`. Gedacht für die Stunde mit den echten Kisten: Jedes Kind hat ein iPad, vier Kinder teilen sich eine Kiste, gezeichnet wird mit Bleistift auf Papier.
 
-1. **Titelseite:** Eine Kiste springt auf, acht Geräte fliegen heraus und um das Buch.
-2. **Unsere Kiste:** Die Kinder tippen an, was in ihrer echten Kiste liegt.
+1. **Titelseite:** Eine Kiste springt auf, 13 Geräte fliegen heraus und um das Buch.
+2. **Unsere Kiste:** Die Kinder tippen an, was in ihrer echten Kiste liegt. „Fertig“ blättert zum ersten gewählten Gerät und nennt alle, die noch fehlen.
 3. **Ansehen:** Gerät antippen und drehen. Dazu stehen Name, Zweck und Merkmal.
 4. **Zeichnen:** Drei Tipps helfen nacheinander (Mittellinie, eine Hälfte, Einzelheiten). Die fertige Musterzeichnung zeigt das Buch erst nach „Ich habe gezeichnet“.
 5. **Vergleichen:** Das Gerät wird durchgeschnitten und zur Strichzeichnung. Die Kinder haken an ihrem Blatt ab, was stimmt.
 6. **Versuch „Schwenken“:** Becherglas und Erlenmeyerkolben mit gleich viel Wasser im Vergleich.
 
-Bisher gibt es die Titelseite und die Doppelseite „Gefäße“: Reagenzglas, Reagenzglasgestell, Becherglas, Standzylinder mit Abdeckscheibe, Erlenmeyerkolben, Rundkolben, Stehkolben, Spitzkolben.
+Alle 46 Geräte des Arbeitsblatts sind enthalten, verteilt auf sechs Doppelseiten. „Inhalt“ springt direkt zu jeder Seite.
+
+| Seite | Geräte |
+| --- | --- |
+| 1 Gefäße | Reagenzglas, Reagenzglasgestell, Becherglas, Standzylinder mit Abdeckscheibe, Erlenmeyerkolben, Rundkolben, Stehkolben, Spitzkolben |
+| 2 Messen und dosieren | Messzylinder, Pipette, Bürette, Kolbenprober, Thermometer, Spritzflasche, Tropftrichter |
+| 3 Erhitzen | Gasbrenner, Dreifuß, Mineralfasernetz, Tondreieck, Porzellantiegel, Tiegelzange, Abdampfschale, Reagenzglasklammer |
+| 4 Halten und verbinden | Stativplatte, Stativstange, Stativmuffe, Stativklammer, Stativring, durchbohrte Gummistopfen, U-Rohr |
+| 5 Trennen und kühlen | Trichter, Filternutsche, Saugflasche, Wasserstrahlpumpe, Gaswaschflasche, Pneumatische Wanne, Liebigkühler, Schlangenkühler |
+| 6 Vorbereiten | Schutzbrille, Spatel, Reibschale mit Pistill, Uhrglas, Reagenzglasbürste, Säurekappenflasche, Verbrennungslöffel, Porzellanschiffchen |
 
 Auswahl und Fortschritt bleiben im `localStorage` des Geräts und lassen sich unter „Unsere Kiste“ löschen. Es werden keine Schülerdaten übertragen.
 
-Quellen: `src/kiste/`. Texte stehen in `texte.de.js`, die Umrisse der Geräte in `geraete.js` (eine Linie je Gerät ergibt Modell und Zeichnung), der Seitenplan in `plan.js`.
+Quellen: `src/kiste/`. Texte stehen in `texte.de.js`, die Umrisse der Geräte in `geraete.js`, `messen.js`, `erhitzen.js`, `halten.js`, `trennen.js` und `vorbereiten.js` (eine Linie je Gerät ergibt Modell und Zeichnung), der Seitenplan in `plan.js`.
 
 ## Bauen und prüfen
 
@@ -47,9 +56,9 @@ npm ci
 npm run build                 # schreibt ../static/popupbuch/index.html
 node build.mjs kiste          # schreibt ../static/laborkiste/index.html
 node tools/test.mjs maus      # ebenso: touch, ruhig, ton, zelle, zelletouch, zellezu
-node tools/kiste-test.mjs maus   # Laborkiste, ebenso: touch, ruhig, ton, geraete, zu, layout
+node tools/kiste-test.mjs maus   # Laborkiste, ebenso: touch, ruhig, ton, zu, seiten, seitentouch, geraete1 bis geraete6, layout1, layout2
 node tools/shot.mjs bilder 1366x1024 12.6 19
-node tools/kiste.mjs bilder 1366x1024 titel seite an:becherglas k:becherglas:7.3
+node tools/kiste.mjs bilder 1366x1024 titel s3 an:becherglas k:becherglas:7.3
 node tools/reise.mjs bilder 1366x1024 b p2.7 tier3 pflanze1   # Zellseite, Umblättern, Stationen
 ```
 
@@ -69,7 +78,7 @@ Modelle, Texturen und Töne entstehen im Code. Es gibt keine Anfragen an fremde 
 
 ## Grenzen
 
-- Geprüft in Chromium mit Software-Grafik, nicht auf einem echten iPad und nicht in Safari.
+- Die automatischen Tests laufen in Chromium mit Software-Grafik, nicht auf einem echten iPad und nicht in Safari.
 - Der Ton wurde nur gemessen, nicht angehört.
 - Die Zahlen der Reise sind per Websuche belegt (`facts.md`), aber kein Text ist fachlich gegengelesen.
 - Die Zellseite ist aufwendiger als das Labor. Auf schwachen Geräten sinkt automatisch die Bildschärfe.

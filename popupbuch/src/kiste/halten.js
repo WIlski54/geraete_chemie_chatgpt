@@ -31,7 +31,7 @@ export function stativring() {
 }
 export function gummistopfen() {
   const K = gekippt(0.55, 0.42), T = [{ x: -1.68, a: 1.02, u: 0.78, h: 1.5, l: [-0.36, 0.36], f: '#4b5057' }, { x: 0.5, a: 0.78, u: 0.6, h: 1.2, l: [0], f: GUMMI }, { x: 2.14, a: 0.56, u: 0.44, h: 0.95, l: [0], f: '#4b5057' }], lo = 0.17;
-  return { H: K.p(0, 1.5, -1.02)[1], R: 2.72, cut: false, klang: 'gummi', kipp: K, achse: T.map((t) => strich(t.x, K.p(0, 0, t.u)[1] - 0.25, t.x, K.p(0, t.h, -t.a)[1] + 0.25)), haupt: T.map((t) => K.ell(t.x, t.h, t.a)), details: T.flatMap((t) => [[K.p(t.x - t.a, t.h, 0), ...K.ell(t.x, 0, t.u, 180, 360), K.p(t.x + t.a, t.h, 0)], ...t.l.map((q) => K.ell(t.x + q, t.h, lo))]),
+  return { H: K.p(0, 1.5, -1.02)[1], R: 2.72, cut: false, klang: 'gummi', kipp: K, vorn: 0.6, achse: T.map((t) => strich(t.x, K.p(0, 0, t.u)[1] - 0.25, t.x, K.p(0, t.h, -t.a)[1] + 0.25)), haupt: T.map((t) => K.ell(t.x, t.h, t.a)), details: T.flatMap((t) => [[K.p(t.x - t.a, t.h, 0), ...K.ell(t.x, 0, t.u, 180, 360), K.p(t.x + t.a, t.h, 0)], ...t.l.map((q) => K.ell(t.x + q, t.h, lo))]),
     build(b) { K.bau(b, (q) => { for (const t of T) { q.add(lathe([[0, 0], [t.u, 0], [t.a - 0.02, t.h - 0.03], [t.a - 0.05, t.h], [0, t.h]], 48), 'matte', t.f, [t.x, 0, 0]); for (const l of t.l) { q.add(cyl(lo, lo, 0.012, 28), 'matte', '#090807', [t.x + l, t.h, 0]); q.add(torus(lo, 0.022, 28, 6), 'matte', t.f, [t.x + l, t.h + 0.004, 0], [Math.PI / 2, 0, 0]); } } }); } };
 }
 export function urohr() {

@@ -33,7 +33,7 @@ export function kolbenprober() {
 export function thermometer() {
   const r = 0.36, H = 5.3, y = (t) => 1.25 + t * 0.031, kugel = kreis(0, 5.07, 0.23, 0.23, -65, 90, 16), pr = [...fillet([[0, 0], [0.13, 0, 0.1], [0.13, 0.56, 0.1], [0.18, 0.66, 0.1], [r, 1.0, 0.2], [r, 2.4]]), ...fillet([[r, 3], [r, 4.72, 0.22], [0.1, 4.84, 0.05]]), ...kugel], marks = [];
   for (let t = 0; t <= 100; t += 10) { marks.push(strich(-0.29, y(t), t % 20 ? -0.18 : -0.11, y(t))); if (t % 20 === 0) marks.push(...number(t, 0.055, y(t), 0.13)); }
-  return { H, R: r, cut: true, pr, left: mir(pr), right: pr, details: [rect(-0.075, 0.08, 0.075, 0.6), strich(0, 0.6, 0, y(22)), ...marks],
+  return { H, R: r, cut: true, weiss: true, pr, left: mir(pr), right: pr, details: [rect(-0.075, 0.08, 0.075, 0.6), strich(0, 0.6, 0, y(22)), ...marks],
     build(b) { b.add(lathe(pr, 44), 'glass'); b.add(box(0.6, 3.55, 0.02), 'gloss', '#fbfaf4', [0, 1.05, -0.06]); b.add(cyl(0.085, 0.085, 0.5, 20), 'gloss', '#c4252b', [0, 0.08, 0]); b.add(cyl(0.03, 0.03, y(22) - 0.5, 10), 'gloss', '#c4252b', [0, 0.5, 0]); print(b, marks, [[r, 0], [r, 0.1], [r, 5]], 0.026, DUNKEL); } };
 }
 export function spritzflasche() {

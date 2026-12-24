@@ -15,12 +15,12 @@ export function dreifuss() {
   const Y = 4.0, ra = 1.35, ri = 1.0, K = gekippt(0.38, 0.32), F = [[-60, -1], [60, 1], [180, 0]].map(([g]) => { const a = g * Math.PI / 180; return [Math.sin(a), Math.cos(a)]; }), bein = ([x, z]) => [[x * 1.17, Y - 0.03, z * 1.17], [x * 1.24, Y * 0.45, z * 1.24], [x * 1.55, 0.04, z * 1.55]];
   const lin = F.map((f) => umriss(kurve(bein(f).map((q) => K.p(...q)), 20), 0.075, false)), unten = K.p(0, Y - 0.12, ra)[1], innen = K.p(0, Y, ri)[1];
   const teil = (L, a, c) => L.map((l) => l.filter(([, y]) => y <= a && y >= c)).filter((l) => l.length > 1), details = [...teil(lin[0], K.p(0, Y - 0.12, ra * 0.62)[1], -1), ...teil(lin[1], K.p(0, Y - 0.12, ra * 0.62)[1], -1), ...teil(lin[2], 9, innen + 0.02), ...teil(lin[2], unten, -1), K.ell(0, Y - 0.12, ra, 180, 360), ...lin.map(([l, r]) => [l[l.length - 1], r[r.length - 1]])];
-  return { H: K.p(0, Y, -ra)[1], R: 1.55, cut: false, klang: 'metall', kipp: K, haupt: [K.ell(0, Y, ra), K.ell(0, Y, ri)], details,
+  return { H: K.p(0, Y, -ra)[1], R: 1.55, cut: false, klang: 'metall', kipp: K, vorn: 0.75, haupt: [K.ell(0, Y, ra), K.ell(0, Y, ri)], details,
     build(b) { K.bau(b, (q) => { q.add(lathe([[ri, Y - 0.12], [ra, Y - 0.12], [ra, Y], [ri, Y], [ri, Y - 0.12]], 72), 'blech', '#8f969d'); for (const f of F) { q.add(rohr(bein(f), 0.075, 24, 12), 'blech', '#8f969d'); q.add(cyl(0.09, 0.09, 0.03, 16), 'blech', '#c9ced2', [f[0] * 1.17, Y, f[1] * 1.17]); q.add(cyl(0.1, 0.1, 0.08, 14), 'matte', '#22262a', [f[0] * 1.55, 0, f[1] * 1.55]); } }); } };
 }
 export function mineralfasernetz() {
   const a = 2.1, r = 1.18, n = 28, my = a, gitter = []; for (let i = 1; i < 12; i++) { const t = -a + i * a / 6, h = Math.abs(t) < r + 0.06 ? Math.sqrt((r + 0.06) ** 2 - t * t) : 0; for (const q of h ? [[-a, -h], [h, a]] : [[-a, a]]) { gitter.push(strich(q[0], my + t, q[1], my + t)); gitter.push(strich(t, my + q[0], t, my + q[1])); } }
-  return { H: a * 2, R: a, cut: false, klang: 'metall', vorn: 0.09, left: [[0, 0], [-a, 0], [-a, a * 2], [0, a * 2]], right: [[0, 0], [a, 0], [a, a * 2], [0, a * 2]], details: [kreis(0, my, r), ...gitter],
+  return { H: a * 2, R: a, cut: false, klang: 'metall', weiss: true, vorn: 0.09, left: [[0, 0], [-a, 0], [-a, a * 2], [0, a * 2]], right: [[0, 0], [a, 0], [a, a * 2], [0, a * 2]], details: [kreis(0, my, r), ...gitter],
     build(b) { for (let i = 0; i <= n; i++) { const t = -a + 0.02 + i * (a * 2 - 0.04) / n; b.add(box(a * 2, 0.035, 0.03), 'blech', '#8c939a', [0, my + t - 0.017, i & 1 ? 0.014 : -0.014]); b.add(box(0.035, a * 2, 0.03), 'blech', '#9aa1a8', [t, 0, i & 1 ? -0.014 : 0.014]); } for (const s of [-1, 1]) { b.add(box(a * 2, 0.08, 0.07), 'blech', '#7d848b', [0, s < 0 ? 0 : a * 2 - 0.08, 0]); b.add(box(0.08, a * 2, 0.07), 'blech', '#7d848b', [s * (a - 0.04), 0, 0]); } b.add(cyl(r, r, 0.18, 64), 'matte', '#ece8dc', [0, my, -0.09], [Math.PI / 2, 0, 0]); } };
 }
 export function tondreieck() {
@@ -37,7 +37,7 @@ export function porzellantiegel() {
 export function tiegelzange() {
   const m = 1.03, A = [[-2.72, 1.52], [-2.2, 1.08], [-1.25, 1.44], [0.1, m], [0.65, 0.72], [1.55, 0.7]], A2 = [[1.55, 0.7], [2.42, 0.7], [2.66, 0.55], [2.66, 0.22], [2.42, 0.08], [1.66, 0.08], [1.55, 0.18], [1.55, 0.5]], B = [[-2.78, 1.38], [-2.28, 0.9], [-1.25, 0.6], [0.1, m], [0.65, 1.34], [1.55, 1.36]], B2 = A2.map(([x, y]) => [x, 2.06 - y]);
   const arm = (p, q) => [...kurve(p, 40), ...kurve(q, 36).slice(1)], a = arm(A, A2), c = arm(B, B2), r = 0.082;
-  return { H: 2.06, R: 2.8, cut: false, klang: 'metall', achse: [strich(-3.1, m, 3, m)], haupt: umriss(a, r), details: [...umriss(c, r), kreis(0.1, m, 0.15)],
+  return { H: 2.06, R: 2.8, cut: false, klang: 'metall', achse: [strich(-3, m, 3, m)], haupt: umriss(a, r), details: [...umriss(c, r), kreis(0.1, m, 0.15)],
     build(b) { b.add(rohr(a.map(([x, y]) => [x, y, 0.07]), r, 130, 12), 'blech', STAHL); b.add(rohr(c.map(([x, y]) => [x, y, -0.07]), r, 130, 12), 'blech', '#b4bac0'); b.add(cyl(0.15, 0.15, 0.34, 24), 'blech', '#dfe3e6', [0.1, m, -0.17], [Math.PI / 2, 0, 0]); for (const p of [a, c]) for (const e of [p[0], p[p.length - 1]]) b.add(new THREE.SphereGeometry(r, 12, 8), 'blech', STAHL, [e[0], e[1], p === a ? 0.07 : -0.07]); } };
 }
 export function abdampfschale() {
