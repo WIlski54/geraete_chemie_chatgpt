@@ -1,0 +1,1205 @@
+{
+ "lesepfad": [
+  {
+   "kapitel": "1 · Chemie beginnt mit Stoffen",
+   "titel": "Auch ein Laborgerät besteht aus Stoffen",
+   "text": [
+    "Chemie ist die Wissenschaft von den <strong>Stoffen</strong>. Chemikerinnen und Chemiker untersuchen drei wichtige Fragen: Woraus besteht ein Stoff? Welche Eigenschaften hat er? Wie kann er sich verändern? Im Unterricht schauen wir deshalb nicht nur auf Wasser, Salz oder Metalle. Auch jedes Laborgerät besteht aus einem oder mehreren Stoffen.",
+    "Der Stoff eines Geräts muss zu seiner Aufgabe passen. Ein Gefäß für eine heiße Flüssigkeit muss Hitze aushalten. Ein Messgerät braucht eine Form, an der man genau ablesen kann. Eine Halterung soll fest und stabil sein. Eine Schutzbrille darf beim Herunterfallen nicht sofort zerbrechen. Außerdem soll das Material möglichst nicht mit dem Stoff reagieren, den wir untersuchen.",
+    "Es gibt also nicht <em>den einen besten Werkstoff</em>. Wir fragen immer: <strong>Welche Eigenschaften brauchen wir für diesen Versuch?</strong> Darum sehen Laborgeräte so unterschiedlich aus. Sie bestehen aus Glas, Porzellan, Metall, Kunststoff, Gummi oder aus mehreren Materialien zusammen."
+   ],
+   "bilder": [
+    {
+     "id": "gruppe",
+     "alt": "Materialkiste mit Laborgeräten aus unterschiedlichen Werkstoffen",
+     "unter": "Viele Aufgaben – viele Formen und Werkstoffe"
+    }
+   ],
+   "question": "Warum bestehen Laborgeräte aus unterschiedlichen Werkstoffen?",
+   "correct": "Weil die Eigenschaften des Werkstoffs zur jeweiligen Aufgabe passen müssen.",
+   "options": [
+    "Weil die Eigenschaften des Werkstoffs zur jeweiligen Aufgabe passen müssen.",
+    "Weil jedes Gerät dadurch automatisch genauer misst.",
+    "Weil ein Laborgerät immer nur aus einem einzigen Stoff bestehen darf."
+   ],
+   "rereadSeconds": 75
+  },
+  {
+   "kapitel": "2 · Glas",
+   "titel": "Durchsichtig, gut formbar und oft widerstandsfähig",
+   "text": [
+    "Viele Laborgeräte bestehen aus Glas: Reagenzgläser, Bechergläser, Kolben, Pipetten und Messzylinder. Glas ist <strong>durchsichtig</strong>. So kannst du beobachten: Löst sich ein Stoff? Entsteht ein Gas? Verändert sich eine Farbe? Bilden sich zwei Schichten aus Flüssigkeiten? Bei der Herstellung kann heißes, weiches Glas außerdem zu Röhren, Kolben, Hälsen und Ausgüssen geformt werden.",
+    "Für Geräte, die erhitzt werden, nimmt man meist besonderes Laborglas. Es hält Temperaturwechsel besser aus, reagiert mit vielen Chemikalien nicht und lässt sich gut reinigen. Trotzdem ist Glas nicht unzerstörbar. Es ist <strong>spröde</strong>: Es ist hart, kann bei einem Stoß aber brechen. Bei zu schnellem oder ungleichmäßigem Erwärmen kann es springen. Nicht jedes Glasgerät darf erhitzt werden. Ein Messzylinder ist zum Messen gebaut und nicht als Kochgefäß.",
+    "Vor einem Versuch prüfst du Glas deshalb auf Risse und abgesplitterte Kanten. Wichtig ist auch: Heißes Glas sieht genauso aus wie kaltes Glas. Darum musst du immer vorsichtig arbeiten."
+   ],
+   "bilder": [
+    {
+     "id": "becherglas",
+     "alt": "Becherglas aus Glas",
+     "unter": "Becherglas"
+    },
+    {
+     "id": "erlenmeyer",
+     "alt": "Erlenmeyerkolben aus Glas",
+     "unter": "Erlenmeyerkolben"
+    },
+    {
+     "id": "messzylinder",
+     "alt": "Messzylinder aus Glas",
+     "unter": "Messzylinder"
+    }
+   ],
+   "question": "Welche Eigenschaft macht Glas besonders nützlich, wenn du eine Reaktion beobachten möchtest?",
+   "correct": "Glas ist durchsichtig.",
+   "options": [
+    "Glas ist durchsichtig.",
+    "Glas ist unzerbrechlich.",
+    "Jedes Glas darf stark erhitzt werden."
+   ],
+   "rereadSeconds": 90
+  },
+  {
+   "kapitel": "3 · Porzellan und Keramik",
+   "titel": "Hart und stark bei großer Hitze",
+   "text": [
+    "Porzellan gehört zu den keramischen Stoffen. Es ist hart, behält auch bei großer Hitze seine Form und hält sehr hohe Temperaturen aus. Deshalb kann man in einem <strong>Porzellantiegel</strong> kleine Mengen eines Feststoffs stark erhitzen. In einer <strong>Abdampfschale</strong> wird eine Lösung vorsichtig erhitzt. Dabei verdampft das Lösungsmittel – zum Beispiel das Wasser aus einer Salzlösung.",
+    "Auch ein Mörser besteht oft aus Porzellan. Seine harte und etwas raue Innenfläche hilft dabei, feste Stoffe mit dem Pistill zu zerkleinern. Porzellan ist aber nicht durchsichtig. Trotz seiner Härte ist es spröde und kann beim Herunterfallen zerbrechen. Heiße Geräte aus Porzellan fasst du mit einer passenden Zange an. Zum Abkühlen stellst du sie auf eine sichere Unterlage."
+   ],
+   "bilder": [
+    {
+     "id": "porzellantiegel",
+     "alt": "Porzellantiegel",
+     "unter": "Porzellantiegel"
+    },
+    {
+     "id": "reibschale",
+     "alt": "Mörser und Pistill aus Porzellan",
+     "unter": "Mörser mit Pistill"
+    },
+    {
+     "id": "abdampfschale",
+     "alt": "Abdampfschale aus Porzellan",
+     "unter": "Abdampfschale"
+    }
+   ],
+   "question": "Welches Gerät eignet sich zum starken Erhitzen einer kleinen Feststoffmenge?",
+   "correct": "Ein Porzellantiegel",
+   "options": [
+    "Ein Messzylinder",
+    "Ein Porzellantiegel",
+    "Eine Spritzflasche"
+   ],
+   "rereadSeconds": 60
+  },
+  {
+   "kapitel": "4 · Metalle",
+   "titel": "Stabil, belastbar und wärmeleitend",
+   "text": [
+    "Metalle werden dort gebraucht, wo Geräte viel aushalten oder andere Teile sicher tragen müssen. Stativstange, Muffe, Klammer und Ring bilden zusammen eine stabile Halterung. Auch Tiegelzangen, Spatel und viele Teile eines Gasbrenners bestehen aus Metall.",
+    "Metalle sind meistens fest und zäh. Sie lassen sich zum Beispiel zu dünnen Stangen, Blechen, Federn oder Greifbacken formen. Viele Metalle leiten Wärme aber sehr gut. Darum kann die Spitze einer Zange schon heiß sein, obwohl sich der Griff noch kühl anfühlt. Metallteile in der Nähe einer Flamme behandelst du immer vorsichtig.",
+    "Metalle haben nicht alle dieselben Eigenschaften. Oft mischt man mehrere Metalle. Eine solche Mischung nennt man <strong>Legierung</strong>. Manche Legierungen rosten weniger. Andere sind besonders hart oder halten hohe Temperaturen aus. Deshalb wird die genaue Metallsorte passend zur Aufgabe gewählt."
+   ],
+   "bilder": [
+    {
+     "id": "stativ",
+     "alt": "Stativ aus Metall",
+     "unter": "Stativ"
+    },
+    {
+     "id": "stativklammer",
+     "alt": "Stativklammer aus Metall",
+     "unter": "Stativklammer"
+    },
+    {
+     "id": "tiegelzange",
+     "alt": "Tiegelzange aus Metall",
+     "unter": "Tiegelzange"
+    }
+   ],
+   "question": "Warum musst du bei Metallteilen in der Nähe einer Flamme besonders vorsichtig sein?",
+   "correct": "Metalle leiten Wärme gut und können auch entfernt von der Flamme heiß werden.",
+   "options": [
+    "Metalle leiten Wärme gut und können auch entfernt von der Flamme heiß werden.",
+    "Metalle werden beim Erwärmen grundsätzlich durchsichtig.",
+    "Metalle zerbrechen schon bei einer kleinen Berührung."
+   ],
+   "rereadSeconds": 75
+  },
+  {
+   "kapitel": "5 · Kunststoff, Gummi und Verbundstoffe",
+   "titel": "Leicht, elastisch oder besonders schützend",
+   "text": [
+    "Kunststoffe sind oft leicht, bruchfest und gut formbar. Eine Spritzflasche lässt sich zusammendrücken. Dadurch wird Wasser durch das gebogene Rohr herausgepresst. Schutzbrillen bestehen oft aus durchsichtigem Kunststoff. Dieser kann leichter und stoßfester als gewöhnliches Glas sein.",
+    "Gummi ist elastisch: Er lässt sich verformen und geht danach wieder in seine alte Form zurück. Außerdem kann Gummi Öffnungen abdichten. Durchbohrte Gummistopfen verschließen ein Gefäß und halten gleichzeitig ein Glasrohr. Auch Schläuche müssen beweglich und dicht sein. Kunststoffe und Gummi vertragen aber nicht automatisch jede Chemikalie und auch keine beliebig hohe Temperatur. Deshalb darfst du sie nicht ohne Prüfung erhitzen oder mit jedem Stoff in Kontakt bringen.",
+    "Manche Bauteile bestehen aus <strong>Verbundstoffen</strong>. Das bedeutet: Mehrere Stoffe werden so miteinander verbunden, dass ihre Eigenschaften zusammenwirken. Beim Mineralfasernetz gibt ein Metallgitter festen Halt. Die hitzebeständige Auflage verteilt gleichzeitig die Wärme."
+   ],
+   "bilder": [
+    {
+     "id": "spritzflasche",
+     "alt": "Spritzflasche aus Kunststoff",
+     "unter": "Spritzflasche"
+    },
+    {
+     "id": "gummistopfen",
+     "alt": "Durchbohrte Gummistopfen",
+     "unter": "Gummistopfen"
+    }
+   ],
+   "question": "Warum eignet sich Kunststoff für viele Spritzflaschen?",
+   "correct": "Er ist leicht, formbar und die Flasche lässt sich zusammendrücken.",
+   "options": [
+    "Er ist leicht, formbar und die Flasche lässt sich zusammendrücken.",
+    "Er hält jede Temperatur und jede Chemikalie aus.",
+    "Er leitet Wärme besonders schnell zur Hand."
+   ],
+   "rereadSeconds": 90
+  },
+  {
+   "kapitel": "6 · Werkstoffe im Team",
+   "titel": "Ein sicherer Aufbau verbindet passende Eigenschaften",
+   "text": [
+    "In einem Versuchsaufbau arbeiten meistens mehrere Werkstoffe zusammen. Beim Erhitzen kann ein Gefäß aus Glas den Stoff aufnehmen. Ein Stativ aus Metall hält den Aufbau fest. Ein Dreifuß aus Metall trägt ein hitzebeständiges Netz, das die Wärme verteilt. Der Gasbrenner liefert die Flamme. Jedes Teil hat eine andere Aufgabe.",
+    "Vor dem Aufbau klärst du deshalb mehrere Fragen: Wird etwas stark erhitzt? Muss man etwas beobachten oder genau messen? Kann eine Chemikalie das Material angreifen? Muss ein Teil beweglich, dicht oder besonders stabil sein? Danach wählst du die passende Form und den passenden Werkstoff aus.",
+    "Auch diese Auswahl gehört zur Chemie. Wir nutzen bekannte <strong>Stoffeigenschaften</strong>, damit ein Versuch sicher und zuverlässig funktioniert. Beschädigte Geräte werden nicht benutzt. Wenn du bei einem Material oder bei der Verwendung unsicher bist, fragst du zuerst die Lehrkraft."
+   ],
+   "bilder": [
+    {
+     "id": "becherglas",
+     "alt": "Becherglas für den Stoff",
+     "unter": "Aufnehmen"
+    },
+    {
+     "id": "dreifuss",
+     "alt": "Dreifuß als stabile Halterung",
+     "unter": "Tragen"
+    },
+    {
+     "id": "gasbrenner",
+     "alt": "Gasbrenner zum Erhitzen",
+     "unter": "Erhitzen"
+    }
+   ],
+   "question": "Wie wählst du Geräte und Werkstoffe für einen Versuchsaufbau aus?",
+   "correct": "Nach den benötigten Eigenschaften, zum Beispiel Hitzebeständigkeit, Stabilität oder Dichtheit.",
+   "options": [
+    "Immer nach der auffälligsten Farbe.",
+    "Immer nur danach, welches Gerät am leichtesten ist.",
+    "Nach den benötigten Eigenschaften, zum Beispiel Hitzebeständigkeit, Stabilität oder Dichtheit."
+   ],
+   "rereadSeconds": 75
+  }
+ ],
+ "fragen": {
+  "1": [
+   {
+    "id": "1-augen",
+    "prompt": "Welches Gerät schützt deine Augen?",
+    "correct": "Schutzbrille",
+    "options": [
+     [
+      "Becherglas",
+      "becherglas"
+     ],
+     [
+      "Schutzbrille",
+      "schutzbrille"
+     ],
+     [
+      "Spatel",
+      "spatel"
+     ]
+    ]
+   },
+   {
+    "id": "1-buerste",
+    "prompt": "Womit reinigst du ein Reagenzglas von innen?",
+    "correct": "Reagenzglasbürste",
+    "options": [
+     [
+      "Reagenzglasbürste",
+      "buerste"
+     ],
+     [
+      "Pipette",
+      "pipette"
+     ],
+     [
+      "Tiegelzange",
+      "tiegelzange"
+     ]
+    ]
+   },
+   {
+    "id": "1-klammer",
+    "prompt": "Womit hältst du ein Reagenzglas beim vorsichtigen Erhitzen?",
+    "correct": "Reagenzglasklammer",
+    "options": [
+     [
+      "Stativring",
+      "stativring"
+     ],
+     [
+      "Reagenzglasklammer",
+      "reagenzglasklammer"
+     ],
+     [
+      "Spatel",
+      "spatel"
+     ]
+    ]
+   },
+   {
+    "id": "1-gestell",
+    "prompt": "Worin stehen mehrere Reagenzgläser sicher und aufrecht?",
+    "correct": "Reagenzglasgestell",
+    "options": [
+     [
+      "Reagenzglasgestell",
+      "gestell"
+     ],
+     [
+      "Dreifuß",
+      "dreifuss"
+     ],
+     [
+      "Tondreieck",
+      "tondreieck"
+     ]
+    ]
+   },
+   {
+    "id": "1-spatel",
+    "prompt": "Womit entnimmst du eine kleine Menge Pulver?",
+    "correct": "Spatel",
+    "options": [
+     [
+      "Spatel",
+      "spatel"
+     ],
+     [
+      "Thermometer",
+      "thermometer"
+     ],
+     [
+      "U-Rohr",
+      "urohr"
+     ]
+    ]
+   },
+   {
+    "id": "1-brenner",
+    "prompt": "Welches Gerät erzeugt eine Flamme zum Erhitzen?",
+    "correct": "Gasbrenner",
+    "options": [
+     [
+      "Gasbrenner",
+      "gasbrenner"
+     ],
+     [
+      "Wasserstrahlpumpe",
+      "wasserstrahlpumpe"
+     ],
+     [
+      "Gaswaschflasche",
+      "gaswaschflasche"
+     ]
+    ]
+   },
+   {
+    "id": "1-dreifuss",
+    "prompt": "Welches Gestell steht mit drei Beinen über dem Gasbrenner?",
+    "correct": "Dreifuß",
+    "options": [
+     [
+      "Stativplatte",
+      "stativplatte"
+     ],
+     [
+      "Dreifuß",
+      "dreifuss"
+     ],
+     [
+      "Reagenzglasgestell",
+      "gestell"
+     ]
+    ]
+   },
+   {
+    "id": "1-netz",
+    "prompt": "Was liegt auf dem Dreifuß und verteilt die Wärme unter einem Gefäß?",
+    "correct": "Mineralfasernetz",
+    "options": [
+     [
+      "Mineralfasernetz",
+      "mineralfasernetz"
+     ],
+     [
+      "Uhrglas",
+      "uhrglas"
+     ],
+     [
+      "Tondreieck",
+      "tondreieck"
+     ]
+    ]
+   },
+   {
+    "id": "1-stativklammer",
+    "prompt": "Welches Teil hält ein Gerät seitlich am Stativ fest?",
+    "correct": "Stativklammer",
+    "options": [
+     [
+      "Stativklammer",
+      "stativklammer"
+     ],
+     [
+      "Reagenzglasbürste",
+      "buerste"
+     ],
+     [
+      "Tiegelzange",
+      "tiegelzange"
+     ]
+    ]
+   },
+   {
+    "id": "1-spritzflasche",
+    "prompt": "Womit kannst du gezielt einen dünnen Wasserstrahl abgeben?",
+    "correct": "Spritzflasche",
+    "options": [
+     [
+      "Spritzflasche",
+      "spritzflasche"
+     ],
+     [
+      "Saugflasche",
+      "saugflasche"
+     ],
+     [
+      "Säurekappenflasche",
+      "saeurekappenflasche"
+     ]
+    ]
+   },
+   {
+    "id": "1-moerser",
+    "prompt": "Worin werden feste Stoffe mit einem Pistill zerkleinert?",
+    "correct": "Mörser",
+    "options": [
+     [
+      "Mörser",
+      "reibschale"
+     ],
+     [
+      "Becherglas",
+      "becherglas"
+     ],
+     [
+      "Porzellantiegel",
+      "porzellantiegel"
+     ]
+    ]
+   },
+   {
+    "id": "1-tiegelzange",
+    "prompt": "Womit fasst du einen heißen Porzellantiegel sicher an?",
+    "correct": "Tiegelzange",
+    "options": [
+     [
+      "Reagenzglasklammer",
+      "reagenzglasklammer"
+     ],
+     [
+      "Tiegelzange",
+      "tiegelzange"
+     ],
+     [
+      "Spatel",
+      "spatel"
+     ]
+    ]
+   },
+   {
+    "id": "1-thermometer",
+    "prompt": "Welches Gerät misst die Temperatur?",
+    "correct": "Thermometer",
+    "options": [
+     [
+      "Kolbenprober",
+      "kolbenprober"
+     ],
+     [
+      "Thermometer",
+      "thermometer"
+     ],
+     [
+      "Messzylinder",
+      "messzylinder"
+     ]
+    ]
+   },
+   {
+    "id": "1-messzylinder",
+    "prompt": "Welches Gerät misst das Volumen einer Flüssigkeit relativ genau?",
+    "correct": "Messzylinder",
+    "options": [
+     [
+      "Messzylinder",
+      "messzylinder"
+     ],
+     [
+      "Becherglas",
+      "becherglas"
+     ],
+     [
+      "Standzylinder",
+      "standzylinder"
+     ]
+    ]
+   },
+   {
+    "id": "1-trichter",
+    "prompt": "Welches Gerät hilft beim Umfüllen in ein Gefäß mit enger Öffnung?",
+    "correct": "Trichter",
+    "options": [
+     [
+      "Trichter",
+      "trichter"
+     ],
+     [
+      "Uhrglas",
+      "uhrglas"
+     ],
+     [
+      "Stativring",
+      "stativring"
+     ]
+    ]
+   },
+   {
+    "id": "1-pipette",
+    "prompt": "Womit gibst du kleine Flüssigkeitsmengen tropfenweise ab?",
+    "correct": "Pipette",
+    "options": [
+     [
+      "Bürette",
+      "buerette"
+     ],
+     [
+      "Pipette",
+      "pipette"
+     ],
+     [
+      "Spritzflasche",
+      "spritzflasche"
+     ]
+    ]
+   },
+   {
+    "id": "1-abdampfschale",
+    "prompt": "In welchem flachen Gefäß lässt man ein Lösungsmittel verdampfen?",
+    "correct": "Abdampfschale",
+    "options": [
+     [
+      "Uhrglas",
+      "uhrglas"
+     ],
+     [
+      "Abdampfschale",
+      "abdampfschale"
+     ],
+     [
+      "Pneumatische Wanne",
+      "wanne"
+     ]
+    ]
+   },
+   {
+    "id": "1-uhrglas",
+    "prompt": "Welches flache Glas kann kleine Stoffproben aufnehmen oder ein Becherglas abdecken?",
+    "correct": "Uhrglas",
+    "options": [
+     [
+      "Uhrglas",
+      "uhrglas"
+     ],
+     [
+      "Mineralfasernetz",
+      "mineralfasernetz"
+     ],
+     [
+      "Porzellanschiffchen",
+      "porzellanschiffchen"
+     ]
+    ]
+   },
+   {
+    "id": "1-verbrennung",
+    "prompt": "Womit hält man eine kleine Stoffprobe direkt in eine Flamme?",
+    "correct": "Verbrennungslöffel",
+    "options": [
+     [
+      "Verbrennungslöffel",
+      "verbrennungsloeffel"
+     ],
+     [
+      "Spatel",
+      "spatel"
+     ],
+     [
+      "Pipette",
+      "pipette"
+     ]
+    ]
+   },
+   {
+    "id": "1-tondreieck",
+    "prompt": "Welches Teil trägt einen Porzellantiegel beim starken Erhitzen?",
+    "correct": "Tondreieck",
+    "options": [
+     [
+      "Tondreieck",
+      "tondreieck"
+     ],
+     [
+      "Dreifuß",
+      "dreifuss"
+     ],
+     [
+      "Stativring",
+      "stativring"
+     ]
+    ]
+   },
+   {
+    "id": "1-stativplatte",
+    "prompt": "Welches schwere Teil bildet den sicheren Fuß eines Stativs?",
+    "correct": "Stativplatte",
+    "options": [
+     [
+      "Stativplatte",
+      "stativplatte"
+     ],
+     [
+      "Stativring",
+      "stativring"
+     ],
+     [
+      "Stativmuffe",
+      "stativmuffe"
+     ]
+    ]
+   },
+   {
+    "id": "1-stativstange",
+    "prompt": "Welches senkrechte Teil trägt Klammern und Ringe eines Stativs?",
+    "correct": "Stativstange",
+    "options": [
+     [
+      "Stativstange",
+      "stativstange"
+     ],
+     [
+      "Bürette",
+      "buerette"
+     ],
+     [
+      "Liebigkühler",
+      "liebigkuehler"
+     ]
+    ]
+   },
+   {
+    "id": "1-stativring",
+    "prompt": "Welches ringförmige Teil kann einen Trichter am Stativ tragen?",
+    "correct": "Stativring",
+    "options": [
+     [
+      "Stativmuffe",
+      "stativmuffe"
+     ],
+     [
+      "Stativring",
+      "stativring"
+     ],
+     [
+      "Dreifuß",
+      "dreifuss"
+     ]
+    ]
+   },
+   {
+    "id": "1-stativmuffe",
+    "prompt": "Welches Verbindungsteil befestigt Klammer oder Ring an der Stativstange?",
+    "correct": "Stativmuffe",
+    "options": [
+     [
+      "Stativmuffe",
+      "stativmuffe"
+     ],
+     [
+      "Gummistopfen",
+      "gummistopfen"
+     ],
+     [
+      "Reagenzglasklammer",
+      "reagenzglasklammer"
+     ]
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "3-messen",
+    "prompt": "Du möchtest 50 ml Wasser möglichst genau abmessen. Welches Gerät brauchst du?",
+    "correct": "Messzylinder",
+    "options": [
+     [
+      "Messzylinder",
+      "messzylinder"
+     ],
+     [
+      "Becherglas",
+      "becherglas"
+     ],
+     [
+      "Uhrglas",
+      "uhrglas"
+     ]
+    ]
+   },
+   {
+    "id": "3-becher",
+    "prompt": "Du möchtest eine Flüssigkeit auffangen, mischen und ungefähr abmessen. Welches Gefäß passt?",
+    "correct": "Becherglas",
+    "options": [
+     [
+      "Becherglas",
+      "becherglas"
+     ],
+     [
+      "Bürette",
+      "buerette"
+     ],
+     [
+      "Kolbenprober",
+      "kolbenprober"
+     ]
+    ]
+   },
+   {
+    "id": "3-erlenmeyer",
+    "prompt": "Du möchtest eine Flüssigkeit durch Schwenken mischen, ohne dass sie leicht herausspritzt. Welches Gefäß passt?",
+    "correct": "Erlenmeyerkolben",
+    "options": [
+     [
+      "Erlenmeyerkolben",
+      "erlenmeyer"
+     ],
+     [
+      "Abdampfschale",
+      "abdampfschale"
+     ],
+     [
+      "Standzylinder",
+      "standzylinder"
+     ]
+    ]
+   },
+   {
+    "id": "3-rundkolben",
+    "prompt": "Du möchtest eine Flüssigkeit gleichmäßig erhitzen; ein Kolben mit rundem Boden verteilt die Wärme gut. Welchen wählst du?",
+    "correct": "Rundkolben",
+    "options": [
+     [
+      "Rundkolben",
+      "rundkolben"
+     ],
+     [
+      "Stehkolben",
+      "stehkolben"
+     ],
+     [
+      "Becherglas",
+      "becherglas"
+     ]
+    ]
+   },
+   {
+    "id": "3-stehkolben",
+    "prompt": "Du brauchst einen Kolben mit flachem Boden, der ohne Halterung auf dem Tisch stehen kann. Welcher passt?",
+    "correct": "Stehkolben",
+    "options": [
+     [
+      "Spitzkolben",
+      "spitzkolben"
+     ],
+     [
+      "Rundkolben",
+      "rundkolben"
+     ],
+     [
+      "Stehkolben",
+      "stehkolben"
+     ]
+    ]
+   },
+   {
+    "id": "3-spitzkolben",
+    "prompt": "Du brauchst für einen Aufbau einen Kolben mit nach unten spitz zulaufendem Boden. Wie heißt er?",
+    "correct": "Spitzkolben",
+    "options": [
+     [
+      "Spitzkolben",
+      "spitzkolben"
+     ],
+     [
+      "Erlenmeyerkolben",
+      "erlenmeyer"
+     ],
+     [
+      "Stehkolben",
+      "stehkolben"
+     ]
+    ]
+   },
+   {
+    "id": "3-tropftrichter",
+    "prompt": "Du möchtest eine Flüssigkeit kontrolliert und langsam zu einem Versuch geben. Welches Gerät nutzt du?",
+    "correct": "Tropftrichter",
+    "options": [
+     [
+      "Trichter",
+      "trichter"
+     ],
+     [
+      "Tropftrichter",
+      "tropftrichter"
+     ],
+     [
+      "Spritzflasche",
+      "spritzflasche"
+     ]
+    ]
+   },
+   {
+    "id": "3-filternutsche",
+    "prompt": "Du möchtest einen Feststoff durch Absaugen schnell von einer Flüssigkeit trennen. Welcher Trichter gehört dazu?",
+    "correct": "Filternutsche",
+    "options": [
+     [
+      "Filternutsche",
+      "filternutsche"
+     ],
+     [
+      "Tropftrichter",
+      "tropftrichter"
+     ],
+     [
+      "Trichter",
+      "trichter"
+     ]
+    ]
+   },
+   {
+    "id": "3-saugflasche",
+    "prompt": "Du filtrierst mit Unterdruck. Welches dickwandige Gefäß mit seitlichem Anschluss brauchst du?",
+    "correct": "Saugflasche",
+    "options": [
+     [
+      "Saugflasche",
+      "saugflasche"
+     ],
+     [
+      "Spritzflasche",
+      "spritzflasche"
+     ],
+     [
+      "Gaswaschflasche",
+      "gaswaschflasche"
+     ]
+    ]
+   },
+   {
+    "id": "3-gaswaschflasche",
+    "prompt": "Du möchtest ein Gas durch eine Flüssigkeit leiten und dabei waschen. Welches Gerät brauchst du?",
+    "correct": "Gaswaschflasche",
+    "options": [
+     [
+      "Saugflasche",
+      "saugflasche"
+     ],
+     [
+      "Gaswaschflasche",
+      "gaswaschflasche"
+     ],
+     [
+      "Säurekappenflasche",
+      "saeurekappenflasche"
+     ]
+    ]
+   },
+   {
+    "id": "3-wanne",
+    "prompt": "Du möchtest ein Gas über Wasser auffangen. Welche Wanne gehört zum Aufbau?",
+    "correct": "Pneumatische Wanne",
+    "options": [
+     [
+      "Pneumatische Wanne",
+      "wanne"
+     ],
+     [
+      "Abdampfschale",
+      "abdampfschale"
+     ],
+     [
+      "Reibschale",
+      "reibschale"
+     ]
+    ]
+   },
+   {
+    "id": "3-standzylinder",
+    "prompt": "Du möchtest ein Gas in einem hohen Gefäß sammeln und anschließend mit einer Scheibe abdecken. Was brauchst du?",
+    "correct": "Standzylinder",
+    "options": [
+     [
+      "Messzylinder",
+      "messzylinder"
+     ],
+     [
+      "Standzylinder",
+      "standzylinder"
+     ],
+     [
+      "Reagenzglas",
+      "reagenzglas"
+     ]
+    ]
+   },
+   {
+    "id": "3-liebig",
+    "prompt": "Du möchtest heißen Dampf in einem geraden wassergekühlten Rohr wieder verflüssigen. Welches Gerät passt?",
+    "correct": "Liebigkühler",
+    "options": [
+     [
+      "Liebigkühler",
+      "liebigkuehler"
+     ],
+     [
+      "U-Rohr",
+      "urohr"
+     ],
+     [
+      "Bürette",
+      "buerette"
+     ]
+    ]
+   },
+   {
+    "id": "3-schlange",
+    "prompt": "Du brauchst einen Kühler mit einer gewundenen inneren Röhre. Wie heißt er?",
+    "correct": "Schlangenkühler",
+    "options": [
+     [
+      "Liebigkühler",
+      "liebigkuehler"
+     ],
+     [
+      "Schlangenkühler",
+      "schlangenkuehler"
+     ],
+     [
+      "Stativstange",
+      "stativstange"
+     ]
+    ]
+   },
+   {
+    "id": "3-pumpe",
+    "prompt": "Du möchtest mit fließendem Wasser einen Unterdruck zum Absaugen erzeugen. Welches Gerät nutzt du?",
+    "correct": "Wasserstrahlpumpe",
+    "options": [
+     [
+      "Wasserstrahlpumpe",
+      "wasserstrahlpumpe"
+     ],
+     [
+      "Kolbenprober",
+      "kolbenprober"
+     ],
+     [
+      "Gasbrenner",
+      "gasbrenner"
+     ]
+    ]
+   },
+   {
+    "id": "3-buerette",
+    "prompt": "Du möchtest bei einer Titration Flüssigkeit sehr genau und dosiert abgeben. Welches Gerät brauchst du?",
+    "correct": "Bürette",
+    "options": [
+     [
+      "Pipette",
+      "pipette"
+     ],
+     [
+      "Bürette",
+      "buerette"
+     ],
+     [
+      "Messzylinder",
+      "messzylinder"
+     ]
+    ]
+   },
+   {
+    "id": "3-kolbenprober",
+    "prompt": "Du möchtest das Volumen eines Gases mit einem beweglichen Kolben messen. Welches Gerät passt?",
+    "correct": "Kolbenprober",
+    "options": [
+     [
+      "Kolbenprober",
+      "kolbenprober"
+     ],
+     [
+      "Rundkolben",
+      "rundkolben"
+     ],
+     [
+      "Standzylinder",
+      "standzylinder"
+     ]
+    ]
+   },
+   {
+    "id": "3-tiegel",
+    "prompt": "Du möchtest einen festen Stoff sehr stark erhitzen. Welches hitzefeste Gefäß brauchst du?",
+    "correct": "Porzellantiegel",
+    "options": [
+     [
+      "Porzellantiegel",
+      "porzellantiegel"
+     ],
+     [
+      "Uhrglas",
+      "uhrglas"
+     ],
+     [
+      "Becherglas",
+      "becherglas"
+     ]
+    ]
+   },
+   {
+    "id": "3-schiffchen",
+    "prompt": "Du möchtest eine kleine feste Probe in ein waagerechtes Reaktionsrohr schieben. Welcher Probenträger passt?",
+    "correct": "Porzellanschiffchen",
+    "options": [
+     [
+      "Porzellanschiffchen",
+      "porzellanschiffchen"
+     ],
+     [
+      "Verbrennungslöffel",
+      "verbrennungsloeffel"
+     ],
+     [
+      "Spatel",
+      "spatel"
+     ]
+    ]
+   },
+   {
+    "id": "3-urohr",
+    "prompt": "Du möchtest zwei Seiten eines Gasaufbaus mit einem gebogenen Glasrohr verbinden. Welches Gerät passt?",
+    "correct": "U-Rohr",
+    "options": [
+     [
+      "U-Rohr",
+      "urohr"
+     ],
+     [
+      "Liebigkühler",
+      "liebigkuehler"
+     ],
+     [
+      "Pipette",
+      "pipette"
+     ]
+    ]
+   },
+   {
+    "id": "3-stopfen",
+    "prompt": "Du möchtest ein Gefäß verschließen und trotzdem ein Glasrohr hindurchführen. Was brauchst du?",
+    "correct": "Durchbohrter Gummistopfen",
+    "options": [
+     [
+      "Durchbohrter Gummistopfen",
+      "gummistopfen"
+     ],
+     [
+      "Abdeckscheibe",
+      "abdeckscheibe"
+     ],
+     [
+      "Stativmuffe",
+      "stativmuffe"
+     ]
+    ]
+   },
+   {
+    "id": "3-saeure",
+    "prompt": "Du möchtest eine Säure in einer Flasche mit schützender Kappe bereitstellen. Welche Flasche ist dafür gedacht?",
+    "correct": "Säurekappenflasche",
+    "options": [
+     [
+      "Spritzflasche",
+      "spritzflasche"
+     ],
+     [
+      "Säurekappenflasche",
+      "saeurekappenflasche"
+     ],
+     [
+      "Gaswaschflasche",
+      "gaswaschflasche"
+     ]
+    ]
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "id": "reagenzglas",
+   "name": "Reagenzglas",
+   "auch": [
+    "Reagenzglas",
+    "Reagenzgläser",
+    "Reaktionsglas"
+   ]
+  },
+  {
+   "id": "gasbrenner",
+   "name": "Gasbrenner",
+   "auch": [
+    "Gasbrenner",
+    "Bunsenbrenner",
+    "Brenner"
+   ]
+  },
+  {
+   "id": "becherglas",
+   "name": "Becherglas",
+   "auch": [
+    "Becherglas"
+   ]
+  },
+  {
+   "id": "messzylinder",
+   "name": "Messzylinder",
+   "auch": [
+    "Messzylinder"
+   ]
+  },
+  {
+   "id": "erlenmeyer",
+   "name": "Erlenmeyerkolben",
+   "auch": [
+    "Erlenmeyerkolben",
+    "Erlenmeyer-Kolben",
+    "Erlenmeyer"
+   ]
+  },
+  {
+   "id": "spritzflasche",
+   "name": "Spritzflasche",
+   "auch": [
+    "Spritzflasche",
+    "Waschflasche"
+   ]
+  },
+  {
+   "id": "reibschale",
+   "name": "Mörser",
+   "auch": [
+    "Mörser",
+    "Reibschale",
+    "Reibschale mit Pistill"
+   ]
+  },
+  {
+   "id": "uhrglas",
+   "name": "Uhrglas",
+   "auch": [
+    "Uhrglas"
+   ]
+  },
+  {
+   "id": "spatel",
+   "name": "Spatel",
+   "auch": [
+    "Spatel",
+    "Löffelspatel"
+   ]
+  },
+  {
+   "id": "pipette",
+   "name": "Pipette",
+   "auch": [
+    "Pipette",
+    "Messpipette"
+   ]
+  },
+  {
+   "id": "dreifuss",
+   "name": "Dreifuß",
+   "auch": [
+    "Dreifuß",
+    "Dreifuss"
+   ]
+  },
+  {
+   "id": "gestell",
+   "name": "Reagenzglasgestell",
+   "auch": [
+    "Reagenzglasgestell",
+    "Reagenzglasständer"
+   ]
+  }
+ ],
+ "zeichnen": [
+  [
+   "Becherglas",
+   "becherglas"
+  ],
+  [
+   "Reagenzglas",
+   "reagenzglas"
+  ],
+  [
+   "Erlenmeyerkolben",
+   "erlenmeyer"
+  ],
+  [
+   "Messzylinder",
+   "messzylinder"
+  ],
+  [
+   "Spritzflasche",
+   "spritzflasche"
+  ],
+  [
+   "Mörser",
+   "reibschale"
+  ],
+  [
+   "Gasbrenner",
+   "gasbrenner"
+  ],
+  [
+   "Dreifuß",
+   "dreifuss"
+  ]
+ ]
+}

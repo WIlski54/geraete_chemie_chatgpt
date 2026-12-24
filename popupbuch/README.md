@@ -48,12 +48,32 @@ Auswahl und Fortschritt bleiben im `localStorage` des Geräts und lassen sich un
 
 Quellen: `src/kiste/`. Texte stehen in `texte.de.js`, die Umrisse der Geräte in `geraete.js`, `messen.js`, `erhitzen.js`, `halten.js`, `trennen.js` und `vorbereiten.js` (eine Linie je Gerät ergibt Modell und Zeichnung), der Seitenplan in `plan.js`.
 
+## Arbeitsblatt „Laborgeräte entdecken“ (Jahrgang 7)
+
+Datei: `../static/arbeitsblatt/index.html`, im Betrieb unter `/static/arbeitsblatt/index.html`. Das Arbeitsblatt der Lernapp als eine Seite ohne Server, mit den 3D-Modellen aus der Laborkiste.
+
+1. **Übersicht:** Zuerst liegt das alte Blatt da (Scan). Wer es antippt, weckt es auf: Vom Finger läuft eine Welle über das Papier, die 46 Zeichnungen werden zu Relief und Farbe und stehen auf, während das Blatt zurücksinkt. Danach liegt es wieder da, jetzt mit 3D-Geräten zum Antippen und Drehen. Bei „Bewegung reduzieren“ wird nur überblendet.
+2. **Lesepfad, Einstieg (A/B/C), Geräte-Quiz, Zeichnen, Domino:** Texte und Fragen stammen wörtlich aus `../templates/index.html` und `../static/js/app.js`. Gezeichnet wird auf Papier, danach vergleichen die Kinder mit einer Strichzeichnung.
+3. **Speichern:** PDF, Text oder Ergebnisblatt in groß. Alles bleibt im `localStorage` des Geräts.
+4. **Für Lehrkräfte** (`#tafel`): alle Bereiche offen, dazu die Lösungen.
+
+Nicht enthalten, weil sie einen Server brauchen: KI-Tutor, Handschrifterkennung, KI-Rückmeldung, Dashboard und Anmeldung.
+
+Zum Ausdrucken: `../static/material/laborgeraete_uebersicht_3d.pdf` (A4, gleiche Anordnung wie das alte Blatt).
+
+Quellen: `src/blatt/`. `plan.js` legt den Platz jedes Geräts fest, `wachsen.js` und `erwachen.js` sind die Verwandlung, `buehne.js` die drehbare 3D-Ansicht. `bilder.json` und `aufgaben.json` sind erzeugt (siehe unten).
+
 ## Bauen und prüfen
 
 ```sh
 npm ci
 npm run build                 # schreibt ../static/popupbuch/index.html
 node build.mjs kiste          # schreibt ../static/laborkiste/index.html
+node tools/blatt-bilder.mjs   # rendert die Gerätebilder nach src/blatt/bilder.json
+node tools/blatt-aufgaben.mjs # liest Texte und Fragen aus der Lernapp nach src/blatt/aufgaben.json
+node build.mjs blatt          # schreibt ../static/arbeitsblatt/index.html
+node tools/blatt-druck.mjs    # schreibt das A4-Blatt als PDF
+node tools/blatt-test/durchlauf.mjs   # ebenso: ansicht, breiten, lehrkraft, geraete 1|2, antippen 820 1000, verwandlung naht|hand
 node tools/test.mjs maus      # ebenso: touch, ruhig, ton, zelle, zelletouch, zellezu
 node tools/kiste-test.mjs maus   # Laborkiste, ebenso: touch, ruhig, ton, zu, seiten, seitentouch, geraete1 bis geraete6, layout1, layout2
 node tools/shot.mjs bilder 1366x1024 12.6 19
