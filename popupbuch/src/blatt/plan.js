@@ -1,8 +1,9 @@
 // Plan des Arbeitsblatts. Koordinaten wie im Original „Laborgeräte“ (Scan 1315 x 1860 = A4).
 // feld: Platz für das Modell [links, oben, rechts, unten]; name: Zeilen wie auf dem Original, [Mitte x, Mitte y der ersten Zeile]
 // sicht: [Drehung, Neigung] in Bogenmaß; unten: im Feld unten ausgerichtet; u: fester Maßstab; ebene: höher liegt weiter vorn; dazu: zweites Bild, das zum selben Gerät gehört
-// druck: Platz der Strichzeichnung auf dem alten Blatt; dort beginnt das Modell zu wachsen
+// druck: Platz der Strichzeichnung auf dem alten Blatt; dort beginnt das Modell zu wachsen; tinte: nur dieser Teil der Zeichnung gehört zum Gerät; sitz: Platz des Modells, wenn die Zeichnung mehr zeigt (Schlauch)
 export const PAPIER = [1315, 1860], RAHMEN = [160, 142, 1230, 1745], ZEILE = 21, SCHRIFT = 18;
+export const SICHT = [112, 100, 1130, 1686]; // Ausschnitt des Blatts auf dem Bildschirm: links, oben, Breite, Höhe
 export const PLAN = [
   { id: 'stativstange', feld: [225, 268, 249, 716], sicht: [0, 0.2], name: ['Stativstange'], bei: [260, 249], druck: [233, 266, 242, 722] },
   { id: 'reagenzglas', modell: 'reagenzglaeser', feld: [257, 286, 416, 486], sicht: [0, 0.16], name: ['Reagenz-', 'gläser'], bei: [340, 359], druck: [262, 290, 416, 486] },
@@ -24,8 +25,8 @@ export const PLAN = [
   { id: 'tropftrichter', feld: [364, 694, 448, 960], sicht: [0.2, 0.14], name: ['Tropf-', 'trichter'], bei: [405, 972], druck: [374, 690, 441, 960] },
   { id: 'trichter', feld: [446, 722, 542, 970], sicht: [0, 0.18], name: ['Trichter'], bei: [489, 993], druck: [446, 720, 540, 970] },
   { id: 'messzylinder', feld: [522, 748, 640, 956], sicht: [0, 0.16], name: ['Mess-', 'zylinder'], bei: [583, 972], unten: 1, druck: [532, 751, 626, 954] },
-  { id: 'filternutsche', feld: [640, 698, 770, 862], sicht: [0, 0.14], u: 36, punkt: [705, 869], name: ['Filter-', 'nutsche'], bei: [801, 744], druck: [650, 713, 745, 826] },
-  { id: 'saugflasche', feld: [640, 786, 800, 960], sicht: [0, 0.14], u: 36, punkt: [705, 953], name: ['Saugflasche'], bei: [701, 991], ebene: 1, druck: [645, 790, 826, 959] },
+  { id: 'filternutsche', feld: [640, 698, 770, 862], sicht: [0, 0.14], u: 36, punkt: [705, 869], name: ['Filter-', 'nutsche'], bei: [801, 744], druck: [650, 713, 745, 826], tinte: [650, 713, 745, 785] },
+  { id: 'saugflasche', feld: [640, 786, 800, 960], sicht: [0, 0.14], u: 36, punkt: [705, 953], name: ['Saugflasche'], bei: [701, 991], ebene: 1, druck: [645, 790, 826, 959], sitz: [645, 790, 771, 959] },
   { id: 'gaswaschflasche', feld: [847, 724, 951, 962], sicht: [0, 0.14], name: ['Gaswaschflasche'], bei: [874, 991], unten: 1, druck: [837, 714, 929, 962] },
   { id: 'standzylinder', feld: [954, 724, 1030, 966], sicht: [0, 0.2], dazu: { modell: 'scheiben', feld: [1030, 750, 1172, 820], sicht: [0, 0.1] }, name: ['Standzylinder', 'mit', 'Abdeckscheiben'], bei: [1083, 838], unten: 1, druck: [948, 730, 1023, 967] },
   { id: 'becherglas', feld: [208, 794, 354, 950], sicht: [0.12, 0.2], name: ['Becherglas'], bei: [277, 992], unten: 1, druck: [213, 795, 348, 948] },
@@ -49,5 +50,5 @@ export const PLAN = [
   { id: 'uhrglas', feld: [376, 1626, 492, 1690], name: ['Uhrglas'], bei: [433, 1713], druck: [377, 1634, 490, 1681] },
   { id: 'saeurekappenflasche', feld: [764, 1492, 858, 1674], sicht: [0, 0.16], name: ['Säure-', 'kappenflasche'], bei: [811, 1691], unten: 1, druck: [773, 1494, 849, 1676] },
   { id: 'urohr', feld: [904, 1520, 1032, 1690], sicht: [0.2, 0.14], name: ['U-Rohr'], bei: [964, 1713], druck: [907, 1522, 1029, 1689] },
-  { id: 'gummistopfen', feld: [1060, 1586, 1208, 1670], name: ['durchbohrte', 'Gummistopfen'], bei: [1132, 1690], unten: 1 },
+  { id: 'gummistopfen', feld: [1060, 1586, 1208, 1670], name: ['durchbohrte', 'Gummistopfen'], bei: [1132, 1690], unten: 1, druck: [1120, 1526, 1158, 1656] },
 ];

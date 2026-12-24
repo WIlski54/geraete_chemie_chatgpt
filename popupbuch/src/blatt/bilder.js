@@ -2,8 +2,6 @@
 import * as THREE from 'three';
 import { geraet, papier, licht, grund } from './stoff.js';
 import { PLAN } from './plan.js';
-import { Wachsen, SICHT, LICHT1 } from './wachsen.js';
-import { mats } from '../materials.js';
 
 const cv = document.createElement('canvas'), r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
 r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.95; r.setClearColor(0, 0);
@@ -28,10 +26,4 @@ window.gruppe = (liste, W, H, breite, blick = [0, 0.2], y0 = -0.2) => {
   r.setSize(W, H, false); const p = new THREE.PerspectiveCamera(20, W / H, 0.1, 100), hoch = breite * H / W; p.position.set(0, y0 + hoch / 2, hoch / 2 / Math.tan(Math.PI / 18)); r.render(szene, p); return cv.toDataURL('image/webp', 0.88);
 };
 window.PLAN = PLAN;
-// Schatten des fertigen Blatts: dieselbe Szene wie beim Wachsen, nur Papier und Schatten
-window.schattenbild = async (bilder, w) => {
-  const weiss = () => { const c = document.createElement('canvas'); c.width = c.height = 4; const q = c.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, 4, 4); return new THREE.CanvasTexture(c); };
-  const s = new Wachsen(r, { scan: weiss(), text: weiss() }); while (s.schritt(bilder)); s.pr = 1; const h = Math.round(w * SICHT[3] / SICHT[2]), rect = { left: 0, top: 0, width: w, height: h }; s.groesse(w, h); s.start(rect, [w / 2, h / 2]); const echt = r.render; r.render = () => {}; for (let i = 0; i < 400 && !s.bild(0.05, rect); i++); r.render = echt;
-  for (const k in mats) { mats[k].colorWrite = false; mats[k].depthWrite = false; } s.bild(0.01, rect); const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d'); q.drawImage(cv, 0, 0); const d = q.getImageData(0, 0, w, h); for (let i = 0; i < d.data.length; i += 4) { const a = 255 - d.data[i]; d.data[i] = 16; d.data[i + 1] = 28; d.data[i + 2] = 38; d.data[i + 3] = a; } q.putImageData(d, 0, 0); s.ende(); return c.toDataURL('image/webp', 0.7);
-};
 window.masse = () => PLAN.map((e) => { const d = geraet(e.modell || e.id); return [e.id, +d.H.toFixed(2), +d.R.toFixed(2), stellen(d, e.sicht).map((x) => +x.toFixed(2))].join(' '); });

@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.dirname(fileURLToPath(import.meta.url)), dev = process.argv.includes('--dev'), art = ['kiste', 'blatt'].find((a) => process.argv.includes(a)) || '', src = path.join(root, 'src', art);
 const out = (process.argv.find((a) => a.startsWith('--out=')) || '').slice(6) || path.join(root, `../static/${{ kiste: 'laborkiste', blatt: 'arbeitsblatt' }[art] || 'popupbuch'}/index.html`);
-const r = await build({ entryPoints: [path.join(src, 'main.js')], bundle: true, write: false, format: 'iife', target: ['es2022', 'safari16'], minify: !dev, legalComments: 'none', loader: { '.webp': 'dataurl' }, logLevel: 'warning' });
+const r = await build({ entryPoints: [path.join(src, 'main.js')], bundle: true, write: false, format: 'iife', target: ['es2022', 'safari16'], minify: !dev, legalComments: 'none', loader: { '.webp': 'dataurl', '.png': 'dataurl' }, logLevel: 'warning' });
 const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const lic = fs.readFileSync(path.join(root, 'node_modules/three/LICENSE'), 'utf8').trim();
 const lies = (f) => fs.readFileSync(path.join(root, f)), daten = (f, art) => `data:${art};base64,${lies(f).toString('base64')}`, css = { '': ['src/style.css'], kiste: ['src/style.css', 'src/kiste/style.css'], blatt: ['src/blatt/style.css'] }[art].map((f) => lies(f).toString()).join('');

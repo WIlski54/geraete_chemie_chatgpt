@@ -2,8 +2,7 @@
 import { G, IDS } from '../kiste/texte.de.js';
 import { svgOf } from '../kiste/geraete.js';
 import { geraet } from './stoff.js';
-import { PLAN } from './plan.js';
-import { blattSvg } from './blatt.js';
+import { PLAN, SICHT } from './plan.js';
 import { LOESUNG, STATIONEN, WOZU } from './texte.js';
 import * as B from './buehne.js';
 import { Erwachen } from './erwachen.js';
@@ -11,6 +10,7 @@ import { ergebnisText, speichern, pdfBauen } from './ausgabe.js';
 import BILDER from './bilder.json';
 import A from './aufgaben.json';
 import SCAN from './scan.webp';
+import FELDER from './felder.png';
 
 const $ = (s, w = document) => w.querySelector(s), app = $('#app');
 function h(art, attr, ...kinder) {
@@ -31,7 +31,7 @@ const nameVon = (id) => (WOZU[id] ? WOZU[id].name : G[id].name), wozuVon = (id) 
 // ---------- Zustand ----------
 const LS = { hol(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, setz(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }, weg(k) { try { localStorage.removeItem(k); } catch { /* egal */ } } };
 const SCHLUESSEL = { lernen: 'laborgeraete-ab:lernen', tafel: 'laborgeraete-ab:tafel' };
-const leer = () => ({ v: 1, kuerzel: '', klasse: '', tab: 'uebersicht', wach: false, gesehen: [], fertig: [], lese: { i: 0, ok: [], phase: 'lesen', bis: 0 }, zufall: {}, niveau: { 1: 'A', 2: 'A', 3: 'A' }, texte: {}, gesichert: {}, wahl: {}, quiz: { satz: '12', rest: [], id: '', runde: 1, richtig: [] }, zeichnung: { id: 'becherglas', phase: 'zeichnen', haken: [], fertig: [] }, domino: { liegt: [], rest: [], fehler: 0 } });
+const leer = () => ({ v: 1, kuerzel: '', klasse: '', tab: 'uebersicht', gesehen: [], fertig: [], lese: { i: 0, ok: [], phase: 'lesen', bis: 0 }, zufall: {}, niveau: { 1: 'A', 2: 'A', 3: 'A' }, texte: {}, gesichert: {}, wahl: {}, quiz: { satz: '12', rest: [], id: '', runde: 1, richtig: [] }, zeichnung: { id: 'becherglas', phase: 'zeichnen', haken: [], fertig: [] }, domino: { liegt: [], rest: [], fehler: 0 } });
 let rolle = '', S = leer();
 const lehrkraft = () => rolle === 'tafel', sichern = () => { if (rolle) LS.setz(SCHLUESSEL[rolle], S); }, fertig = (k) => S.fertig.includes(k);
 const offen = (tab) => lehrkraft() || (TABS[tab].braucht || []).every(fertig);
@@ -81,7 +81,7 @@ let lup = null;
 function lupe(id, ab) {
   const zurueckZu = document.activeElement, buehne = h('div', { class: 'l-buehne' }), name = h('h2', { id: 'l-name' }), wozu = h('p'), kenn = h('p', { class: 'kenn' });
   const e = h('div', { class: 'lupe', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'l-name' }, h('div', { class: 'l-grund' }), buehne, h('div', { class: 'l-text' }, name, wozu, kenn),
-    knopf('rund l-zu', icon('zu'), () => zu(), { 'aria-label': 'Schließen' }), knopf('rund l-vor', icon('links'), () => schritt(-1), { 'aria-label': 'Voriges Gerät' }), knopf('rund l-nach', icon('rechts'), () => schritt(1), { 'aria-label': 'Nächstes Gerät' }), h('p', { class: 'l-hilfe' }, 'Ziehen zum Drehen, zwei Finger zum Vergrößern'));
+    knopf('rund l-zu', icon('zu'), () => zu(), { 'aria-label': 'Schließen' }), knopf('rund l-vor', icon('links'), () => schritt(-1), { 'aria-label': 'Voriges Gerät' }), knopf('rund l-nach', icon('rechts'), () => schritt(1), { 'aria-label': 'Nächstes Gerät' }), h('p', { class: 'l-hilfe' }, 'Ziehen zum Drehen'));
   const text = $('.l-text', e); let versteckt = null;
   const frei = () => { const w = innerWidth, hh = innerHeight, t = text.getBoundingClientRect(), quer = t.top < hh * 0.5; return quer ? [70, 70, t.left - 110, hh - 130] : [62, 70, w - 124, t.top - 104]; };
   const start = (img) => { if (!img || !img.isConnected) return null; const b = img.getBoundingClientRect(), v = BILDER.geraete[lup.id]; if (!v || b.width < 4 || b.bottom < 0 || b.top > innerHeight) return null; const p = PLAN.find((x) => x.id === lup.id), k = Math.min(b.width / v.w, b.height / v.h); return { x: b.left + b.width / 2, y: b.top + b.height / 2, u: v.u * k, sicht: [p.sicht?.[0] || 0, p.sicht?.[1] ?? 0.18] }; };
@@ -94,15 +94,14 @@ function lupe(id, ab) {
   const schritt = (r) => { zeigImg(); const i = PLAN.findIndex((x) => x.id === lup.id), n = PLAN[(i + r + PLAN.length) % PLAN.length].id; ab = null; setzen(n, null); };
   let geht = false;
   const zu = () => {
-    if (geht) return; geht = true; const auf = platzVon(lup.id), ziel = auf ? start(auf) : start(ab); e.classList.remove('da'); if (ziel && auf && !versteckt) { versteckt = auf; auf.style.opacity = '0'; }
+    if (geht) return; geht = true; const ziel = start(ab); e.classList.remove('da');
     const ende = () => { zeigImg(); lup = null; document.documentElement.classList.remove('fest'); buehneHin(); e.remove(); if (zurueckZu && zurueckZu.isConnected) zurueckZu.focus({ preventScroll: true }); };
     if (ziel && G[lup.id]) B.zurueck(ziel, ende); else setTimeout(ende, B.ruhig() ? 0 : 220);
   };
   lup = { id, zu, schritt }; document.body.append(e); document.documentElement.classList.add('fest'); setzen(id, ab); requestAnimationFrame(() => e.classList.add('da')); $('.l-zu', e).focus({ preventScroll: true });
 }
-const platzVon = (id) => { const g = S.tab === 'uebersicht' && $(`.papier .g[data-id="${id}"] image, .raster [data-id="${id}"] img`); return [...document.querySelectorAll(`.papier .g[data-id="${id}"] image, .raster [data-id="${id}"] img`)].find((x) => x.getBoundingClientRect().width > 4) || g || null; };
 addEventListener('keydown', (e) => {
-  if (dlg && e.key === 'Escape') return dlg.zu(); if (!lup) return;
+  if (dlg && e.key === 'Escape') return dlg.zu(); if (erwachen.offen && e.key === 'Escape') return erwachen.offen.zu(); if (!lup) return;
   if (e.key === 'Escape') lup.zu(); else if (e.key === 'ArrowLeft' && !e.target.closest('canvas')) lup.schritt(-1); else if (e.key === 'ArrowRight' && !e.target.closest('canvas')) lup.schritt(1);
   else if (e.key === 'Tab') { const l = [...document.querySelectorAll('.lupe button:not([hidden]), .lupe canvas')], i = l.indexOf(document.activeElement); e.preventDefault(); l[(i + (e.shiftKey ? -1 : 1) + l.length) % l.length].focus(); }
 });
@@ -112,45 +111,36 @@ function dialog(titel, inhalt, knoepfe = [], gross) {
   dlg = { zu }; document.body.append(e); document.documentElement.classList.add('fest'); $('button', e).focus();
 }
 
-// ---------- Übersicht: das A4-Blatt ----------
-let blattKnoten = null;
+// ---------- Übersicht: das alte A4-Blatt ----------
+// Es bleibt gedruckt. Nur das angetippte Gerät wächst heraus und legt sich beim Schließen wieder hin.
+const erwachen = new Erwachen(SCAN, FELDER), [SX, SY, SB, SH] = SICHT;
 const gesehenText = () => (S.gesehen.length >= IDS.length ? 'Alle 46 Geräte angesehen.' : `${S.gesehen.length} von 46 Geräten angesehen`);
 function gesehenMalen() { const e = $('#gesehen'); if (e) e.textContent = gesehenText(); }
-// Bilder überlappen mit durchsichtigen Ecken. Getroffen ist das Gerät, dessen sichtbare Fläche dem Finger am nächsten liegt.
-const maske = {};
-function maskeVon(id) {
-  if (maske[id] !== undefined) return maske[id]; const b = BILDER.geraete[id], i = new Image(); maske[id] = null; i.onload = () => { const w = Math.ceil(b.w / 2), hh = Math.ceil(b.h / 2), c = h('canvas', { width: String(w), height: String(hh) }), q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(i, 0, 0, w, hh); maske[id] = { w, h: hh, d: q.getImageData(0, 0, w, hh).data }; }; i.src = b.src; return null;
-}
-function treffer(svg, e) {
-  const g0 = e.target.closest('.g'); if (!e.clientX || e.target.closest('text')) return g0; const r = svg.getBoundingClientRect(), v = svg.viewBox.baseVal, x = v.x + (e.clientX - r.left) / r.width * v.width, y = v.y + (e.clientY - r.top) / r.height * v.height; let best = null, nah = 34;
-  for (const p of PLAN) {
-    const b = BILDER.geraete[p.id], m = maske[p.id]; if (!m || x < b.x - nah || y < b.y - nah || x > b.x + b.w + nah || y > b.y + b.h + nah) continue; const mx = (x - b.x) / 2, my = (y - b.y) / 2, k = Math.ceil(nah / 2); let d2 = nah * nah / 4;
-    for (let j = Math.max(0, Math.floor(my - k)); j < Math.min(m.h, my + k); j++) for (let i = Math.max(0, Math.floor(mx - k)); i < Math.min(m.w, mx + k); i++) { const q = (i - mx) ** 2 + (j - my) ** 2; if (q < d2 && m.d[(j * m.w + i) * 4 + 3] > 40) d2 = q; }
-    if (Math.sqrt(d2) * 2 < nah) { nah = Math.sqrt(d2) * 2; best = p.id; }
-  }
-  return best ? $(`.g[data-id="${best}"]`, svg) : g0;
-}
-const blattOffen = () => {
-  if (!blattKnoten) {
-    blattKnoten = h('div', { class: 'papier', html: blattSvg(BILDER.geraete, { schatten: BILDER.extra.schatten.src }) }); const auf = (e) => { const g = treffer($('svg', blattKnoten), e); if (g) { e.preventDefault(); lupe(g.dataset.id, $('image', g)); } };
-    for (const p of PLAN) maskeVon(p.id); blattKnoten.addEventListener('click', auf); blattKnoten.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') auf(e); });
-  } return blattKnoten;
-};
-// Zuerst liegt das alte Blatt da. Wer darauf tippt, weckt es auf.
-const erwachen = new Erwachen(SCAN, BILDER.geraete);
+const griffe = PLAN.map((p) => { const [l, o, r, u] = p.druck, w = Math.max(r - l, 56), hh = Math.max(u - o, 56); return `<g class="g" role="button" tabindex="0" data-id="${p.id}" aria-label="${G[p.id].name.replace(/\u00AD/g, '')}: in 3D ansehen"><rect class="griff" x="${(l + r - w) / 2 - 5}" y="${(o + u - hh) / 2 - 5}" width="${w + 10}" height="${hh + 10}" rx="9"/></g>`; }).join('');
 function altesBlatt() {
-  const hinweis = h('p', { class: 'pille' }, 'Tippe auf ein Gerät'), knopfE = h('button', { type: 'button', class: 'papier alt', 'aria-label': 'Altes Arbeitsblatt Laborgeräte mit 46 Strichzeichnungen. Antippen, um es aufzuwecken.', onclick: (e) => {
-    if (knopfE.dataset.an) return; knopfE.dataset.an = '1'; const b = knopfE.getBoundingClientRect(), p = e.clientX || e.clientY ? [e.clientX, e.clientY] : [b.left + b.width / 2, innerHeight * 0.55];
-    const neuesBlatt = () => { const o = blattOffen(); if (o !== knopfE.previousSibling) knopfE.before(o); o.style.visibility = 'hidden'; o.classList.add('zeigen'); return o; };
-    erwachen.los({ knoten: knopfE, punkt: p, warten: () => { hinweis.textContent = 'Einen Moment …'; }, beginnt: () => hinweis.remove(), ablegen: () => { const o = neuesBlatt(); o.style.visibility = ''; knopfE.remove(); }, weich: () => { const o = neuesBlatt(); o.style.visibility = ''; knopfE.classList.add('geht'); setTimeout(() => knopfE.remove(), 700); hinweis.remove(); }, fertig: () => { S.wach = true; sichern(); blattOffen().classList.remove('zeigen'); if (S.tab === 'uebersicht') { const o = blattOffen(), vorher = o.getBoundingClientRect().top; neu(); const nachher = o.getBoundingClientRect(); if (nachher.width) scrollBy({ top: nachher.top - vorher, behavior: 'instant' }); } } });
-  } }, h('img', { src: SCAN, alt: '', width: '1130', height: '1686', draggable: 'false' }));
-  return h('div', { class: 'blattort' }, knopfE, hinweis);
+  const svg = h('div', { class: 'griffe', html: `<svg viewBox="${SICHT.join(' ')}" width="${SB}" height="${SH}" role="group" aria-label="Arbeitsblatt Laborgeräte mit 46 Zeichnungen">${griffe}</svg>` }), blatt = h('div', { class: 'papier' }, h('img', { src: SCAN, alt: '', width: String(SB), height: String(SH), draggable: 'false' }), svg);
+  svg.addEventListener('click', (e) => { const r = blatt.getBoundingClientRect(), g = e.target.closest('.g'), id = erwachen.karte && (e.clientX || e.clientY) ? erwachen.treffer(SX + (e.clientX - r.left) / r.width * SB, SY + (e.clientY - r.top) / r.height * SH) : g && g.dataset.id; if (id) wecken(id, blatt, [e.clientX, e.clientY]); });
+  svg.addEventListener('keydown', (e) => { const g = e.target.closest('.g'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); wecken(g.dataset.id, blatt); } });
+  return blatt;
+}
+async function wecken(id, blatt, punkt) {
+  if (erwachen.offen || lup) return; const zurueckZu = document.activeElement, p = PLAN.find((x) => x.id === id); let b = blatt.getBoundingClientRect(), roll = null; const k = b.width / SB, oben = b.top + (p.druck[1] - SY) * k, unten = b.top + (p.druck[3] - SY) * k;
+  if (!punkt && (oben < 0 || unten > innerHeight)) { roll = scrollY; scrollTo({ top: roll + (oben + unten) / 2 - innerHeight / 2, behavior: 'instant' }); b = blatt.getBoundingClientRect(); } // aus der Liste: erst die Zeichnung auf dem Blatt zeigen
+  const name = nameVon(id).replace(/\u00AD/g, '');
+  if (!S.gesehen.includes(id)) { S.gesehen.push(id); sichern(); gesehenMalen(); } const pille = $('.pille'); if (pille) pille.remove();
+  const karte = h('div', { class: 'w-karte' }, h('h2', { id: 'w-name' }, name), h('p', null, wozuVon(id)), h('p', { class: 'kenn' }, 'Daran erkennst du es: ' + G[id].kennzeichen + '.')), ort = h('div', { class: 'wachs', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'w-name', 'data-name': name }, h('div', { class: 'w-grund' }), karte, h('p', { class: 'w-hilfe' }, 'Ziehen zum Drehen'), knopf('rund w-zu', icon('zu'), () => erwachen.offen?.zu(), { 'aria-label': 'Zurück aufs Blatt legen' }));
+  const frei = () => { const w = ort.clientWidth, hh = ort.clientHeight, t = karte.getBoundingClientRect(); return t.left > w * 0.45 ? [36, 74, t.left - 80, hh - 128] : [28, 78, w - 56, t.top - 118]; };
+  const da = await erwachen.los({ id, knoten: blatt, punkt: punkt && punkt[0] ? punkt : [b.left + ((p.druck[0] + p.druck[2]) / 2 - SX) * k, b.top + ((p.druck[1] + p.druck[3]) / 2 - SY) * k], ort, frei, zuEnde: () => { if (roll !== null) scrollTo({ top: roll, behavior: 'instant' }); if (zurueckZu && zurueckZu.isConnected) zurueckZu.focus({ preventScroll: true }); } });
+  if (!da) { if (roll !== null) scrollTo({ top: roll, behavior: 'instant' }); lupe(id, null); }
+}
+// Handy: Ausschnitte in der Liste von Strichen und Namen der Nachbarn befreien
+async function putzen(raster) {
+  if (!matchMedia('(max-width: 639px)').matches) return; const [K, img] = await Promise.all([erwachen.lesen(), new Promise((ok, nein) => { const i = new Image(); i.onload = () => ok(i); i.onerror = nein; i.src = SCAN; })]);
+  PLAN.forEach((p, n) => { const e = $(`[data-id="${p.id}"] .aus`, raster), [l, o, r, u] = p.druck, w = r - l + 8, hh = u - o + 8, c = document.createElement('canvas'); c.width = w; c.height = hh; const q = c.getContext('2d'); q.drawImage(img, SX - l + 4, SY - o + 4, SB, SH); const d = q.getImageData(0, 0, w, hh); for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) { const f = K.d[Math.min(K.h - 1, (y + o - 4 - SY) >> 1) * K.w + ((x + l - 4 - SX) >> 1)]; if (f !== n + 1) d.data.fill(255, (y * w + x) * 4, (y * w + x) * 4 + 4); } q.putImageData(d, 0, 0); c.style.width = e.style.width; e.replaceWith(c); });
 }
 function uebersicht() {
-  if (!S.wach) return [h('div', { class: 'abschnitt' }, h('h2', null, 'Dein Arbeitsblatt'), h('p', null, 'Hier findest du die 46 wichtigsten Laborgeräte mit ihren Namen.')), altesBlatt()];
-  const raster = h('div', { class: 'raster' }, PLAN.map((p) => h('button', { type: 'button', 'data-id': p.id, onclick: (e) => lupe(p.id, $('img', e.currentTarget)) }, h('span', { class: 'rb' }, bild(p.id)), G[p.id].name)));
-  return [h('div', { class: 'abschnitt zweispaltig' }, h('div', null, h('h2', null, 'Deine Geräteübersicht'), h('p', null, 'Tippe auf ein Gerät. Es hebt sich vom Blatt und du kannst es drehen.')), h('p', { id: 'gesehen', class: 'zahl', 'aria-live': 'polite' }, gesehenText())), h('div', { class: 'blattort' }, blattOffen()), raster,
-    h('div', { class: 'reihe mitte' }, !fertig('M') && weiter('lesepfad', 'Weiter zum Lesepfad'), knopf('leise', 'Noch einmal aufwecken', () => { S.wach = false; sichern(); zeigeTab('uebersicht'); }, { id: 'nochmal' }))];
+  const raster = h('div', { class: 'raster', style: `--scan:url(${SCAN})` }, PLAN.map((p) => { const [l, o, r, u] = p.druck, k = Math.min(86 / (r - l), 96 / (u - o)); return h('button', { type: 'button', 'data-id': p.id, onclick: () => wecken(p.id, $('.papier')) }, h('span', { class: 'rb' }, h('span', { class: 'aus', style: `width:${((r - l) * k).toFixed(1)}px;height:${((u - o) * k).toFixed(1)}px;background-size:${(SB * k).toFixed(1)}px;background-position:${((SX - l) * k).toFixed(1)}px ${((SY - o) * k).toFixed(1)}px` })), G[p.id].name); }));
+  putzen(raster).catch(() => {}); return [h('div', { class: 'abschnitt zweispaltig' }, h('div', null, h('h2', null, 'Dein Arbeitsblatt'), h('p', null, 'Tippe auf ein Gerät. Es wächst aus dem Blatt und du kannst es drehen.')), h('p', { id: 'gesehen', class: 'zahl', 'aria-live': 'polite' }, gesehenText())), h('div', { class: 'blattort' }, altesBlatt(), !S.gesehen.length && h('p', { class: 'pille' }, 'Tippe auf ein Gerät')), raster, h('div', { class: 'reihe mitte' }, !fertig('M') && weiter('lesepfad', 'Weiter zum Lesepfad'))];
 }
 // Abbildung, die sich antippen und drehen lässt
 const figur = (b, dreh = true) => (b.id === 'gruppe' ? h('figure', { class: 'gruppe' }, bild('gruppe', b.alt), h('figcaption', null, b.unter)) : h('figure', null, h('button', { type: 'button', class: 'figknopf', 'aria-label': `${nameVon(b.id)}: in 3D ansehen`, 'data-lupe': b.id, onclick: (e) => dreh && lupe(b.id, $('img', e.currentTarget)) }, bild(b.id), icon('dreh')), h('figcaption', null, b.unter, b.klein && h('span', null, b.klein))));
@@ -305,7 +295,7 @@ function speicherSeite() {
 function lehrkraftSeite() {
   const liste = (nr) => h('ol', { class: 'loes' }, A.fragen[nr].map((f) => h('li', null, f.prompt, ' ', h('b', null, f.correct)))), auf = (titel, ...x) => h('details', null, h('summary', null, titel), ...x);
   return [kopfzeile('Für die Lehrkraft', 'In dieser Ansicht sind alle Bereiche offen, zum Beispiel für das Smartboard. In der Schüleransicht wird der nächste Bereich erst nach dem vorigen frei, wie in Ihrer Lernapp.'),
-    h('div', { class: 'karte' }, h('h3', null, 'So arbeiten die Lernenden'), h('ol', { class: 'schritte' }, ['Übersicht: Zuerst liegt Ihr altes Blatt da. Beim ersten Antippen wachsen die 46 Geräte heraus. Danach lässt sich jedes drehen. Die Übersicht bleibt immer offen, zum Nachschlagen.', 'Lesepfad: sechs Abschnitte mit je einer Frage. Nach einer falschen Antwort startet eine Lesezeit von 60 bis 90 Sekunden.', 'Einstieg: drei Aufgaben in den Niveaus A, B und C.', 'Geräte-Quiz: Name zum 3D-Modell eintippen, mit 12 oder allen 46 Geräten.', 'Zeichnen: auf Papier, danach Selbstkontrolle an einer Strichzeichnung. Die Kinder können auch ein Gerät aus ihrer Kiste wählen.', 'Domino: Bild an Namen legen.', 'Speichern: Ergebnis als PDF, als Text oder als Bildschirmfoto.'].map((t) => h('li', null, t)))),
+    h('div', { class: 'karte' }, h('h3', null, 'So arbeiten die Lernenden'), h('ol', { class: 'schritte' }, ['Übersicht: Ihr altes Blatt. Tippt ein Kind auf eine Zeichnung, wächst genau dieses Gerät als 3D-Modell heraus und lässt sich drehen. Danach legt es sich wieder hin. Die Übersicht bleibt immer offen, zum Nachschlagen.', 'Lesepfad: sechs Abschnitte mit je einer Frage. Nach einer falschen Antwort startet eine Lesezeit von 60 bis 90 Sekunden.', 'Einstieg: drei Aufgaben in den Niveaus A, B und C.', 'Geräte-Quiz: Name zum 3D-Modell eintippen, mit 12 oder allen 46 Geräten.', 'Zeichnen: auf Papier, danach Selbstkontrolle an einer Strichzeichnung. Die Kinder können auch ein Gerät aus ihrer Kiste wählen.', 'Domino: Bild an Namen legen.', 'Speichern: Ergebnis als PDF, als Text oder als Bildschirmfoto.'].map((t) => h('li', null, t)))),
     h('div', { class: 'karte' }, h('h3', null, 'Gut zu wissen'), h('ul', { class: 'punkt' }, ['Es gibt keinen Server. Antworten bleiben auf dem Gerät und erscheinen nicht in Ihrem Dashboard.', 'KI-Tutor, Handschrifterkennung und KI-Rückmeldung gibt es nur in der Lernapp.', 'Freie Texte werden nicht bewertet. Nach dem Speichern sehen die Kinder ein Beispiel zum Vergleichen.', 'Das PDF lässt sich in geteilten Artefakten nur mit eigener Anmeldung speichern. Ohne Anmeldung bleiben „Text kopieren“ und „Ergebnisblatt groß anzeigen“.'].map((t) => h('li', null, t)))),
     h('div', { class: 'karte' }, h('h3', null, 'Lösungen'), auf('Lesepfad: sechs Verständnisfragen', h('ol', { class: 'loes' }, A.lesepfad.map((s) => h('li', null, s.question, ' ', h('b', null, s.correct))))), auf('Aufgabe 1 A: 24 Zufallsfragen', liste(1)), auf('Aufgabe 2 A: Zuordnung', h('ul', { class: 'loes' }, ZUORDNEN.map(([, n, o, k]) => h('li', null, n + ': ', h('b', null, o[k]))))), auf('Aufgabe 3 A: 22 Zufallsfragen', liste(3)), Object.keys(LOESUNG).map((k) => auf(`Aufgabe ${k[0]} ${k[1]}: Beispiellösung`, LOESUNG[k].map((t) => h('p', null, t)))))];
 }

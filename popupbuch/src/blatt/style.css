@@ -41,23 +41,23 @@ main { display: block; outline: none; } main > * + * { margin-top: 20px; }
 
 /* Das Blatt */
 .blattort { position: relative; display: grid; }
-.papier { grid-area: 1 / 1; display: block; width: 100%; aspect-ratio: 1130 / 1686; padding: 0; border: 0; background: #fff; box-shadow: 0 1px 2px rgba(16, 40, 60, .22), 0 10px 26px rgba(16, 40, 60, .13); }
-.papier .a4, .papier.alt img { display: block; width: 100%; height: 100%; }
-.papier.alt { z-index: 1; transition: opacity .65s; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } .papier.alt.geht { opacity: 0; }
+.papier { grid-area: 1 / 1; position: relative; aspect-ratio: 1130 / 1686; background: #fff; box-shadow: 0 1px 2px rgba(16, 40, 60, .22), 0 10px 26px rgba(16, 40, 60, .13); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.papier img, .griffe, .griffe svg { display: block; width: 100%; height: 100%; } .griffe { position: absolute; inset: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.g { outline: none; } .griff { fill: transparent; } .g:focus-visible .griff { stroke: var(--blau); stroke-width: 4; }
 .pille { grid-area: 1 / 1; z-index: 2; align-self: end; justify-self: center; position: sticky; bottom: calc(22px + env(safe-area-inset-bottom)); margin: 0 0 22px; padding: 12px 24px; color: #fff; background: rgba(13, 27, 42, .9); border-radius: 99px; font-weight: 700; pointer-events: none; animation: pille .6s 1.1s both; }
 @keyframes pille { from { opacity: 0; transform: translateY(12px); } }
-.a4 .g { cursor: pointer; outline: none; } .a4 .griff { fill: transparent; }
-.a4 .g:focus-visible .griff { fill: #e3f0fa; stroke: var(--blau); stroke-width: 4; }
-@media (hover: hover) { .a4 .g:hover .griff { fill: #eef5fb; } }
 .raster { display: none; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
 .raster button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 6px; background: #fff; border: 1px solid var(--linie); border-radius: 12px; font-size: .94rem; line-height: 1.25; hyphens: auto; overflow-wrap: anywhere; }
-.rb { display: grid; place-items: center; width: 100%; height: 104px; } .rb img { max-width: 92%; max-height: 104px; }
-@media (max-width: 639px) { .raster { display: grid; animation: rein .5s; } .papier:not(.alt):not(.zeigen) { display: none; } }
+.rb { display: grid; place-items: center; width: 100%; height: 104px; } .aus { background-image: var(--scan); background-repeat: no-repeat; }
+@media (max-width: 639px) { .raster { display: grid; } }
 
-/* Verwandlung */
-.wachs { position: fixed; inset: 0; z-index: 30; overflow: hidden; touch-action: none; } .w-grund { position: absolute; inset: 0; background: var(--seite); opacity: 0; transition: opacity .7s; } .wachs.da .w-grund { opacity: 1; }
+/* Ein Gerät erwacht */
+.wachs { position: fixed; inset: 0; z-index: 30; overflow: hidden; touch-action: none; cursor: grab; } .w-grund { position: absolute; inset: 0; background: var(--seite); opacity: 0; transition: opacity .6s; } .wachs.grund .w-grund { opacity: 1; }
 .leinwand { display: block; position: absolute; inset: 0; width: 100%; height: 100%; -webkit-user-select: none; user-select: none; outline-offset: -4px; }
-.w-hilfe { position: absolute; left: 0; right: 0; top: calc(16px + env(safe-area-inset-top)); margin: 0; text-align: center; color: var(--grau); opacity: 0; transition: opacity .6s; pointer-events: none; } .wachs.schau .w-hilfe { opacity: 1; }
+.w-karte, .w-hilfe, .wachs .rund { opacity: 0; transition: opacity .35s; } .wachs.da .w-karte, .wachs.da .w-hilfe, .wachs.da .rund { opacity: 1; }
+.w-karte { position: absolute; left: 20px; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto; padding: 18px 22px; background: #fff; border-radius: 16px; box-shadow: 0 8px 30px rgba(16, 40, 60, .2); -webkit-user-select: none; user-select: none; } .w-karte p { margin-top: 6px; } .w-karte .kenn { color: var(--grau); }
+.w-hilfe { position: absolute; left: 76px; right: 76px; top: calc(16px + env(safe-area-inset-top)); width: fit-content; max-width: calc(100% - 152px); margin: 0 auto; padding: 8px 18px; text-align: center; color: var(--grau); background: rgba(255, 255, 255, .92); border-radius: 22px; pointer-events: none; } .wachs.gedreht .w-hilfe { opacity: 0; }
+@media (min-width: 900px) and (orientation: landscape) { .w-karte { left: auto; right: 28px; bottom: auto; top: 50%; width: 310px; transform: translateY(-50%); } }
 
 /* Lesepfad */
 .punkte { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 18px; } .punkte div { display: flex; gap: 6px; }
@@ -110,7 +110,7 @@ details { border-top: 1px solid var(--linie); } h3 + details { margin-top: 12px;
 .l-text, .l-hilfe, .lupe .rund { opacity: 0; transition: opacity .35s .2s; } .lupe.da .l-text, .lupe.da .l-hilfe, .lupe.da .rund { opacity: 1; } .lupe:not(.da) .l-text, .lupe:not(.da) .rund { transition-delay: 0s; }
 .l-text { position: absolute; left: 24px; right: 24px; bottom: calc(26px + env(safe-area-inset-bottom)); max-width: 620px; margin: 0 auto; text-align: center; pointer-events: none; } .l-text h2 { font-size: 2rem; } .l-text p { margin-top: 8px; font-size: 1.1rem; } .l-text .kenn { color: #bcd3e6; }
 .l-hilfe { position: absolute; top: calc(24px + env(safe-area-inset-top)); left: 90px; right: 90px; text-align: center; color: #bcd3e6; pointer-events: none; }
-.rund { position: absolute; width: 52px; height: 52px; padding: 0; color: #fff; background: rgba(255, 255, 255, .13); border-radius: 50%; } .rund:focus-visible, .leinwand:focus-visible { outline-color: var(--orange); } .l-zu { top: calc(14px + env(safe-area-inset-top)); right: 16px; } .l-vor, .l-nach { top: 42%; } .l-vor { left: 14px; } .l-nach { right: 14px; }
+.rund { position: absolute; width: 52px; height: 52px; padding: 0; color: #fff; background: rgba(255, 255, 255, .13); border-radius: 50%; } .rund:focus-visible, .leinwand:focus-visible { outline-color: var(--orange); } .rund.w-zu { top: calc(14px + env(safe-area-inset-top)); right: 16px; background: rgba(13, 27, 42, .82); } .l-zu { top: calc(14px + env(safe-area-inset-top)); right: 16px; } .l-vor, .l-nach { top: 42%; } .l-vor { left: 14px; } .l-nach { right: 14px; }
 @media (min-width: 900px) and (orientation: landscape) { .l-text { left: auto; right: 84px; bottom: auto; top: 50%; width: 300px; transform: translateY(-50%); text-align: left; } .l-vor, .l-nach { top: calc(50% - 26px); } }
 
 .dialog { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(13, 27, 42, .62); } .dkarte { width: min(520px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: auto; padding: 24px; background: #fff; border-radius: 16px; } .dialog.gross .dkarte { width: min(760px, 100%); font-size: 1rem; } .dkarte h2 { margin-bottom: 10px; font-size: 1.4rem; }
@@ -125,4 +125,4 @@ details { border-top: 1px solid var(--linie); } h3 + details { margin-top: 12px;
   .kopf { flex-wrap: wrap; gap: 10px; padding: 12px 14px; } .kopf .logo { height: 34px; } .kopf .wk { display: none; } .kopf h1 { font-size: 1.25rem; } .kopf p { font-size: .95rem; } .k.kopfknopf { width: 100%; }
   .karte { padding: 16px; } .gwahl { grid-template-columns: minmax(0, 1fr); } .gopt { flex-direction: row; padding: 8px 12px; text-align: left; } .gb { width: 84px; flex: none; height: 76px; } .gb img { max-height: 76px; } .zuord, .namen { grid-template-columns: minmax(0, 1fr); } .stein { width: 100%; max-width: 300px; } .lspalten .galerie:not(:has(.gruppe)) { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); } .figknopf { height: 128px; } .figknopf img { max-height: 104px; } .stufen button { padding: 6px 10px; } h2 { font-size: 1.4rem; } .l-text h2 { font-size: 1.6rem; } .l-hilfe { left: 14px; right: 80px; text-align: left; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } .papier.alt { transition-duration: .65s !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }
