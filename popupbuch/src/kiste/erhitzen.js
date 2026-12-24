@@ -1,14 +1,14 @@
 // Doppelseite „Erhitzen“
 import * as THREE from 'three';
 import { V, box, cyl, lathe, rod, tube, torus, extr, spline, smooth } from '../kit.js';
-import { fillet, mir, kreis, rect, strich, umriss, kurve, rohr, flach, gekippt, PORZELLAN, STAHL } from './formen.js';
+import { fillet, mir, kreis, rect, strich, umriss, kurve, rohr, flach, gekippt, muendung, PORZELLAN, STAHL } from './formen.js';
 
 export function gasbrenner() {
   const H = 5.2, fuss = fillet([[0, 0], [1.42, 0], [1.42, 0.22, 0.06], [0.5, 0.6, 0.12], [0.38, 0.72, 0.08], [0.38, 1.05]]), rohrP = [[0.94, 2.2], [0.25, 3.02], [0.25, H]], y = 1.24;
   const seite = (s) => [fuss.map(([a, b]) => [s * a, b]), [[0, 2.1], [s * 0.98, 2.1], [s * 0.98, 1.93], [0, 1.93]], [[0, 2.2], ...rohrP, [0, H]].map(([a, b]) => [s * a, b]), strich(s * 0.2, 1.4, s * 0.2, 1.93)];
   return { H, R: 1.5, cut: false, klang: 'metall', left: seite(-1), right: seite(1), details: [rect(-0.78, 1.08, 0.85, 1.4), rect(-1.12, 1.18, -0.78, 1.3), rect(-1.32, 0.98, -1.12, 1.5), [[0.85, 1.14], [1.48, 1.14], [1.48, 1.34], [0.85, 1.34]], ...[1.0, 1.15, 1.3].map((x) => strich(x, 1.08, x, 1.4)), ...[-1.27, -1.22, -1.17].map((x) => strich(x, 1.0, x, 1.48))],
     build(b) { b.add(lathe(fuss, 64), 'enamel', '#39444f'); b.add(cyl(0.2, 0.2, 0.9, 32), 'brass', '#cda349', [0, 1.05, 0]); b.add(rod([-0.78, y, 0], [0.85, y, 0], 0.16, 28), 'brass', '#cda349'); b.add(rod([-1.14, y, 0], [-0.7, y, 0], 0.06, 14), 'steel', STAHL); b.add(rod([-1.32, y, 0], [-1.12, y, 0], 0.26, 30), 'gloss', '#23282d'); for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; b.add(box(0.2, 0.05, 0.05), 'gloss', '#30363c', [-1.22, y - 0.025 + Math.sin(a) * 0.26, Math.cos(a) * 0.26], [-a, 0, 0]); }
-      b.add(rod([0.8, y, 0], [1.48, y, 0], 0.1, 20), 'brass', '#cda349'); for (const x of [0.96, 1.11, 1.26]) b.add(rod([x, y, 0], [x + 0.1, y, 0], 0.16, 20, 0.1), 'brass', '#cda349'); b.add(cyl(0.96, 0.98, 0.17, 64), 'brass', '#b98f3c', [0, 1.93, 0]); for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2; b.add(box(0.03, 0.13, 0.04), 'brass', '#cda349', [Math.cos(a) * 0.98, 1.95, Math.sin(a) * 0.98], [0, -a, 0]); }
+      muendung(b, [1.48, y, 0], [0, 0, -Math.PI / 2], 0.1, 0.062, 0.66, 0.6, 'brass', '#cda349', '#1d1509'); for (const x of [0.96, 1.11, 1.26]) b.add(rod([x, y, 0], [x + 0.1, y, 0], 0.16, 20, 0.1), 'brass', '#cda349'); b.add(cyl(0.96, 0.98, 0.17, 64), 'brass', '#b98f3c', [0, 1.93, 0]); for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2; b.add(box(0.03, 0.13, 0.04), 'brass', '#cda349', [Math.cos(a) * 0.98, 1.95, Math.sin(a) * 0.98], [0, -a, 0]); }
       b.add(lathe([...rohrP, [0.19, H], [0.19, 3.1]], 48), 'steel', STAHL); b.add(lathe([[0.93, 2.2], [0.2, 3.0]], 48), 'steel', '#7d838a'); } };
 }
 export function dreifuss() {

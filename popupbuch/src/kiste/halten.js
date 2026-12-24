@@ -1,7 +1,7 @@
 // Doppelseite „Halten und verbinden“
 import * as THREE from 'three';
 import { box, cyl, lathe, rod, torus, extr } from '../kit.js';
-import { kreis, rect, strich, umriss, flach, gekippt, hatch, kegelschliff, STAHL, GUMMI } from './formen.js';
+import { kreis, rect, strich, umriss, flach, gekippt, hatch, kegelschliff, lochscheibe, bohrung, STAHL, GUMMI } from './formen.js';
 
 const GUSS = '#5d6873';
 export function stativplatte() {
@@ -30,9 +30,12 @@ export function stativring() {
     build(b) { b.add(torus(R, r, 90, 16), 'blech', '#9da4ab', [c, m, 0]); b.add(rod([-2.75, m, 0], [c - R + 0.02, m, 0], 0.11, 20), 'blech', STAHL); b.add(rod([-0.02, m, 0], [c - R - 0.06, m, 0], 0.11, 20, 0.19), 'blech', '#9da4ab'); for (const a of [0, Math.PI * 2 / 3, -Math.PI * 2 / 3]) b.add(new THREE.SphereGeometry(0.13, 16, 12), 'blech', '#9da4ab', [c + Math.cos(a) * (R - r), m + Math.sin(a) * (R - r), 0]); } };
 }
 export function gummistopfen() {
-  const K = gekippt(0.55, 0.42), T = [{ x: -1.68, a: 1.02, u: 0.78, h: 1.5, l: [-0.36, 0.36], f: '#4b5057' }, { x: 0.5, a: 0.78, u: 0.6, h: 1.2, l: [0], f: GUMMI }, { x: 2.14, a: 0.56, u: 0.44, h: 0.95, l: [0], f: '#4b5057' }], lo = 0.17;
+  const K = gekippt(0.55, 0.42), T = [{ x: -1.68, a: 1.02, u: 0.78, h: 1.5, l: [-0.36, 0.36], f: '#4b5057', i: '#1c1e21' }, { x: 0.5, a: 0.78, u: 0.6, h: 1.2, l: [0], f: GUMMI, i: '#3d150c' }, { x: 2.14, a: 0.56, u: 0.44, h: 0.95, l: [0], f: '#4b5057', i: '#1c1e21' }], lo = 0.17;
   return { H: K.p(0, 1.5, -1.02)[1], R: 2.72, cut: false, klang: 'gummi', kipp: K, vorn: 0.6, achse: T.map((t) => strich(t.x, K.p(0, 0, t.u)[1] - 0.25, t.x, K.p(0, t.h, -t.a)[1] + 0.25)), haupt: T.map((t) => K.ell(t.x, t.h, t.a)), details: T.flatMap((t) => [[K.p(t.x - t.a, t.h, 0), ...K.ell(t.x, 0, t.u, 180, 360), K.p(t.x + t.a, t.h, 0)], ...t.l.map((q) => K.ell(t.x + q, t.h, lo))]),
-    build(b) { K.bau(b, (q) => { for (const t of T) { q.add(lathe([[0, 0], [t.u, 0], [t.a - 0.02, t.h - 0.03], [t.a - 0.05, t.h], [0, t.h]], 48), 'matte', t.f, [t.x, 0, 0]); for (const l of t.l) { q.add(cyl(lo, lo, 0.012, 28), 'matte', '#090807', [t.x + l, t.h, 0]); q.add(torus(lo, 0.022, 28, 6), 'matte', t.f, [t.x + l, t.h + 0.004, 0], [Math.PI / 2, 0, 0]); } } }); } };
+    build(b) { K.bau(b, (q) => { for (const t of T) { // Mantel, dazu Ober- und Unterseite mit echten Bohrungen
+      q.add(lathe([[t.u - 0.03, 0], [t.u, 0.03], [t.a - 0.02, t.h - 0.03], [t.a - 0.05, t.h]], 48), 'matte', t.f, [t.x, 0, 0]);
+      const L = t.l.map((l) => [l, 0, lo]); lochscheibe(q, t.a - 0.05, t.h, 1, L, 'matte', t.f, t.x); lochscheibe(q, t.u - 0.03, 0, -1, L, 'matte', t.f, t.x);
+      for (const l of t.l) { bohrung(q, t.x + l, 0, lo, 0, t.h, t.i); for (const y of [0.004, t.h - 0.004]) q.add(torus(lo, 0.018, 28, 6), 'matte', t.f, [t.x + l, y, 0], [Math.PI / 2, 0, 0]); } } }); } };
 }
 export function urohr() {
   const R = 1.25, r = 0.45, y = 1.7, H = 4.62, bein = (s, q) => [[r, y], [r, 3.5], [0.36, 3.68], [0.33, 3.78], [0.42, 4.55], [0.47, H]].map(([a, h]) => [s * R + q * a, h]);
