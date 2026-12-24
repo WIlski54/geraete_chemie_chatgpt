@@ -32,7 +32,6 @@ Datei: `../static/laborkiste/index.html`, im Betrieb unter `/static/laborkiste/i
 3. **Ansehen:** Gerät antippen und drehen. Dazu stehen Name, Zweck und Merkmal.
 4. **Zeichnen:** Drei Tipps helfen nacheinander (Mittellinie, eine Hälfte, Einzelheiten). Die fertige Musterzeichnung zeigt das Buch erst nach „Ich habe gezeichnet“.
 5. **Vergleichen:** Das Gerät wird durchgeschnitten und zur Strichzeichnung. Die Kinder haken an ihrem Blatt ab, was stimmt.
-6. **Versuch „Schwenken“:** Becherglas und Erlenmeyerkolben mit gleich viel Wasser im Vergleich.
 
 Alle 46 Geräte des Arbeitsblatts sind enthalten, verteilt auf sechs Doppelseiten. „Inhalt“ springt direkt zu jeder Seite.
 
@@ -82,5 +81,4 @@ Modelle, Texturen und Töne entstehen im Code. Es gibt keine Anfragen an fremde 
 - Der Ton wurde nur gemessen, nicht angehört.
 - Die Zahlen der Reise sind per Websuche belegt (`facts.md`), aber kein Text ist fachlich gegengelesen.
 - Die Zellseite ist aufwendiger als das Labor. Auf schwachen Geräten sinkt automatisch die Bildschärfe.
-- Der Schwenkversuch ist eine vereinfachte Simulation. Die Tropfenzahlen sind keine Messwerte.
 - Größen sind nicht maßstäblich. Die Farben der Zellbestandteile sind gewählt, nicht natürlich.
