@@ -184,6 +184,9 @@ export class Book {
     b.setAttribute('position', f.attributes.position); b.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(U.count * 3), 3)); b.setAttribute('uv', new THREE.BufferAttribute(V2, 2)); const ix = Array.from(f.index.array); for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; } b.setIndex(ix);
     this.leaf = [new THREE.Mesh(f, this.art[0][0]), new THREE.Mesh(b, this.art[1][1])]; for (const m of this.leaf) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.visible = false; this.group.add(m); } this.turnK = -1; this.turn(0);
   }
+  // Bücher mit mehr als zwei Doppelseiten: zwei Papierpaare [rechts, links] genügen, sie werden vor dem Umblättern neu bedruckt
+  druck(m, c) { m.map.dispose(); if (m.map.image?.width) m.map.image.width = 0; m.map = tex(c, { srgb: true, aniso: 16 }); return m.map; }
+  paar(a, b) { this.art = [a, b]; this.leaf[0].material = a[0]; this.leaf[1].material = b[1]; const k = this.turnK; this.turnK = -1; this.turn(k); }
   turn(k) { // 0: erste Doppelseite, 1: zweite Doppelseite
     if (k === this.turnK) return; this.turnK = k; const [R, L] = this.halves; R.pg.material = this.art[k > 0 ? 1 : 0][0]; L.pg.material = this.art[k >= 1 ? 1 : 0][1];
     const on = k > 0 && k < 1; for (const m of this.leaf) m.visible = on; if (!on) return;

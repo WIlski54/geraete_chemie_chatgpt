@@ -3,6 +3,7 @@ import { rng } from '../kit.js';
 import { canvas, SERIF } from '../textures.js';
 import { goldFrame, W, H } from '../book.js';
 import { PLAN, BLATT, S } from './plan.js';
+import { SEITEN } from './texte.de.js';
 import { engrave } from './geraete.js';
 
 const INK = '#3d3129', BLAU = '#1d3f6b';
@@ -32,12 +33,13 @@ export const titel = (side) => page(side, 9, (g) => {
     g.fillStyle = BLAU; g.textAlign = 'left'; g.font = `700 54px ${SERIF}`; g.fillText(t, 212, y + 4); g.fillStyle = INK; passt(g, s, 214, y + 48, 680, 40, 'italic');
   });
 });
-export const gefaesse = (dev) => (side) => page(side, 23, (g) => {
-  for (const [id, p] of Object.entries(PLAN)) {
-    if (Math.sign(p.x) !== side) continue; const x = p.x * 100, y = p.z * 100, R = Math.min(dev[id].R, 1.9) * S * 100 + 26;
-    if (id === 'gestell') { for (const m of [0, 9]) { g.lineWidth = m ? 1.2 : 3; g.strokeRect(x - 222 + m, y - 88 + m, 444 - 2 * m, 176 - 2 * m); } } else for (const m of [0, 9]) { g.lineWidth = m ? 1.2 : 3; g.beginPath(); g.arc(x, y, R - m, 0, 7); g.stroke(); }
+const feld = (g, x, y, w, h) => { for (const m of [0, 9]) { g.lineWidth = m ? 1.2 : 3; g.strokeRect(x - w + m, y - h + m, 2 * (w - m), 2 * (h - m)); } };
+export const geraeteSeite = (dev, nr) => (side) => page(side, 14 + nr * 9, (g) => {
+  for (const id of SEITEN[nr].ids) {
+    const p = PLAN[id], d = dev[id]; if (Math.sign(p.x) !== side) continue; const x = p.x * 100, y = p.z * 100, yd = (p.z + p.dz) * 100, R = (p.r || d.R) * S * p.g * 100 + 26;
+    if (p.feld) feld(g, x, yd, p.feld[0] * 100, p.feld[1] * 100); else if (R > 172 && !d.kipp && !d.rund) feld(g, x, y, Math.min(R - 10, 222), 82); else for (const m of [0, 9]) { g.lineWidth = m ? 1.2 : 3; g.beginPath(); g.arc(x, yd, Math.max(R, 58) - m, 0, 7); g.stroke(); }
     const w = BLATT.w * BLATT.s * 100, h = BLATT.h * BLATT.s * 100, bx = x + BLATT.dx * 100, by = y + BLATT.dz * 100; g.save(); g.lineWidth = 2.4; g.setLineDash([12, 10]); g.strokeStyle = 'rgba(61,49,41,.55)'; g.strokeRect(bx - w / 2, by - h / 2, w, h); g.restore();
     g.save(); g.fillStyle = 'rgba(61,49,41,.6)'; g.textAlign = 'center'; g.font = `italic 25px ${SERIF}`; g.fillText('Zeichnung', bx, by + 8); g.restore();
   }
-  g.fillStyle = BLAU; g.font = `700 104px ${SERIF}`; if (side < 0) { g.textAlign = 'left'; g.fillText('Gefäße', -915, 620); } else { g.fillStyle = INK; g.textAlign = 'right'; passt(g, 'Welche davon liegen in eurer Kiste?', 905, 612, 780, 46, 'italic'); }
+  g.fillStyle = BLAU; if (side < 0) { g.textAlign = 'left'; passt(g, SEITEN[nr].titel, -915, 620, 850, 104, '700'); } else { g.fillStyle = INK; g.textAlign = 'right'; passt(g, SEITEN[nr].frage, 905, 612, 780, 46, 'italic'); }
 });

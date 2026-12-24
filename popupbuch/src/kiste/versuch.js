@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { V, smooth, rng } from '../kit.js';
 import { mats } from '../materials.js';
-import { wand as wall, pegel } from './geraete.js';
+import { wand as wall, pegel } from './formen.js';
 
 const N = 40, OMEGA = 8.2, GRAV = 13, DROPS = 130, R0 = 1.3;
 export const DAUER = 7.4, MENGE = 200; // Milliliter in jedem Glas
