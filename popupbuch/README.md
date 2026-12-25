@@ -53,7 +53,7 @@ Quellen: `src/kiste/`. Texte stehen in `texte.de.js`, die Umrisse der Geräte in
 Datei: `../static/arbeitsblatt/index.html`, im Betrieb unter `/static/arbeitsblatt/index.html`. Das Arbeitsblatt der Lernapp als eine Seite ohne Server, mit den 3D-Modellen aus der Laborkiste.
 
 1. **Übersicht:** Das alte Blatt liegt da (Scan). Wer eine Zeichnung antippt, weckt genau dieses Gerät: Vom Finger läuft eine Welle über das Papier, die Tinte wird zu Relief und Farbe, das Gerät steht auf, während das Blatt zurücksinkt und unscharf wird. Alle anderen Zeichnungen bleiben gedruckt. Das Gerät lässt sich drehen und vergrößern, beim Schließen legt es sich wieder in seine Zeichnung. Bei „Bewegung reduzieren“ steht es sofort da.
-2. **Lesepfad, Einstieg (A/B/C), Geräte-Quiz, Zeichnen, Domino:** Texte und Fragen stammen wörtlich aus `../templates/index.html` und `../static/js/app.js`. Gezeichnet wird auf Papier, danach vergleichen die Kinder mit einer Strichzeichnung.
+2. **Lesepfad, Einstieg (A/B/C), Geräte-Quiz, Zeichnen, Domino:** Der Lesepfad hat zwei Fassungen: den einfachen Text (Voreinstellung, `src/blatt/texte.js`) und den Expertentext, umschaltbar in jedem Abschnitt, jeweils mit eigenen Fragen. Expertentext und alle übrigen Fragen stammen wörtlich aus `../templates/index.html` und `../static/js/app.js`. Gezeichnet wird auf Papier, danach vergleichen die Kinder mit einer Strichzeichnung.
 3. **Speichern:** PDF, Text oder Ergebnisblatt in groß. Alles bleibt im `localStorage` des Geräts.
 4. **Für Lehrkräfte** (`#tafel`): alle Bereiche offen, dazu die Lösungen.
 

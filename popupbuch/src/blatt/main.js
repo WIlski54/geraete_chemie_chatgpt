@@ -3,7 +3,7 @@ import { G, IDS } from '../kiste/texte.de.js';
 import { svgOf } from '../kiste/geraete.js';
 import { geraet } from './stoff.js';
 import { PLAN, SICHT } from './plan.js';
-import { LOESUNG, STATIONEN, WOZU } from './texte.js';
+import { EINFACH, LOESUNG, STATIONEN, WOZU } from './texte.js';
 import * as B from './buehne.js';
 import { Erwachen } from './erwachen.js';
 import { ergebnisText, speichern, pdfBauen } from './ausgabe.js';
@@ -147,9 +147,12 @@ const figur = (b, dreh = true) => (b.id === 'gruppe' ? h('figure', { class: 'gru
 
 // ---------- Lesepfad ----------
 function lesepfad() {
-  const L = S.lese, n = A.lesepfad.length, alle = L.ok.length === n, i = L.i, a = A.lesepfad[i], frei = lehrkraft() || alle, geh = (k) => { Object.assign(L, { i: k, phase: 'lesen', bis: 0 }); sichern(); zeigeTab('lesepfad', true); $('.lese').scrollIntoView({ block: 'start', behavior: 'instant' }); };
+  const L = S.lese, n = A.lesepfad.length, alle = L.ok.length === n, i = L.i, experte = L.text === 'experte', reihe = experte ? A.lesepfad : A.lesepfad.map((x, k) => ({ ...x, ...EINFACH[k] })), a = reihe[i], frei = lehrkraft() || alle, geh = (k) => { Object.assign(L, { i: k, phase: 'lesen', bis: 0 }); sichern(); zeigeTab('lesepfad', true); $('.lese').scrollIntoView({ block: 'start', behavior: 'instant' }); };
   if (L.phase === 'nochmal' && Date.now() >= L.bis) L.phase = 'lesen';
-  const punkte = h('div', { class: 'punkte' }, h('strong', null, `Abschnitt ${i + 1} von ${n}`), h('div', null, A.lesepfad.map((x, k) => h('button', { type: 'button', class: (k === i ? 'an ' : '') + (L.ok.includes(k) ? 'ok' : ''), disabled: !frei && !L.ok.includes(k) && k !== i && k !== L.ok.length, 'aria-label': `Abschnitt ${k + 1}: ${x.titel}`, 'aria-current': k === i ? 'step' : null, onclick: () => geh(k) }, String(k + 1)))));
+  const punkte = h('div', { class: 'punkte' }, h('strong', null, `Abschnitt ${i + 1} von ${n}`), h('div', null, reihe.map((x, k) => h('button', { type: 'button', class: (k === i ? 'an ' : '') + (L.ok.includes(k) ? 'ok' : ''), disabled: !frei && !L.ok.includes(k) && k !== i && k !== L.ok.length, 'aria-label': `Abschnitt ${k + 1}: ${x.titel}`, 'aria-current': k === i ? 'step' : null, onclick: () => geh(k) }, String(k + 1)))));
+  // zwei Fassungen: einfacher Text als Voreinstellung, Expertentext für alle, die mehr wollen
+  const stufe = (k, t) => h('button', { type: 'button', class: (k === 'experte') === experte ? 'an' : '', 'data-text': k, 'aria-pressed': String((k === 'experte') === experte), onclick: () => { if ((k === 'experte') === experte) return; L.text = k; L.reihe = null; sichern(); neu(); $(`[data-text="${k}"]`).focus({ preventScroll: true }); } }, t);
+  const wahl = h('div', { class: 'textwahl' }, h('div', { class: 'stufen', role: 'group', 'aria-label': 'Textfassung' }, stufe('einfach', 'Einfacher Text'), stufe('experte', 'Expertentext')));
   const fuss = h('div', { class: 'lfuss' }), frage = h('section', { class: 'frage', 'aria-label': 'Verständnisfrage' });
   const malen = () => {
     clearInterval(uhr); frage.replaceChildren(); fuss.replaceChildren(); const bestanden = L.ok.includes(i);
@@ -169,8 +172,8 @@ function lesepfad() {
   };
   const antwort = (o) => { if (L.phase !== 'frage') return; const ok = o === a.correct; if (ok) { if (!L.ok.includes(i)) L.ok.push(i); L.phase = 'richtig'; if (L.ok.length === n) erledigt('M'); } else { L.phase = 'nochmal'; L.bis = Date.now() + a.rereadSeconds * 1000; L.reihe = null; } sichern(); malen(); if (!ok) $('.lese').scrollIntoView({ block: 'start', behavior: B.ruhig() ? 'instant' : 'smooth' }); };
   malen(); L.start = 1;
-  return [kopfzeile('Die Stoffe hinter den Laborgeräten', 'Warum bestehen Reagenzglas, Tiegel und Stativ nicht aus demselben Material? Lies die sechs Abschnitte aufmerksam und beantworte jeweils eine Verständnisfrage.'),
-    h('article', { class: 'karte lese' }, punkte, h('div', { class: 'lspalten' + (a.bilder[0].id === 'gruppe' ? ' breit' : '') }, h('div', { class: 'ltext' }, h('p', { class: 'kapitel' }, a.kapitel), h('h3', null, a.titel), a.text.map((t) => h('p', { html: t }))), h('div', { class: 'galerie' }, a.bilder.map((b) => figur(b)))), frage, fuss)];
+  return [kopfzeile('Die Stoffe hinter den Laborgeräten', 'Warum ist ein Reagenzglas aus Glas, aber ein Stativ aus Metall? Lies die sechs Abschnitte. Nach jedem Abschnitt kommt eine Frage.'),
+    h('article', { class: 'karte lese' }, punkte, wahl, h('div', { class: 'lspalten' + (a.bilder[0].id === 'gruppe' ? ' breit' : '') }, h('div', { class: 'ltext' }, h('p', { class: 'kapitel' }, a.kapitel), h('h3', null, a.titel), a.text.map((t) => (Array.isArray(t) ? h('ul', null, t.map((x) => h('li', { html: x }))) : h('p', { html: t }))), !experte && h('p', { class: 'merke' }, h('strong', null, 'Merke: '), a.merke)), h('div', { class: 'galerie' }, a.bilder.map((b) => figur(b)))), frage, fuss)];
 }
 
 // ---------- Einstieg: drei Aufgaben in A, B, C ----------
@@ -295,9 +298,9 @@ function speicherSeite() {
 function lehrkraftSeite() {
   const liste = (nr) => h('ol', { class: 'loes' }, A.fragen[nr].map((f) => h('li', null, f.prompt, ' ', h('b', null, f.correct)))), auf = (titel, ...x) => h('details', null, h('summary', null, titel), ...x);
   return [kopfzeile('Für die Lehrkraft', 'In dieser Ansicht sind alle Bereiche offen, zum Beispiel für das Smartboard. In der Schüleransicht wird der nächste Bereich erst nach dem vorigen frei, wie in Ihrer Lernapp.'),
-    h('div', { class: 'karte' }, h('h3', null, 'So arbeiten die Lernenden'), h('ol', { class: 'schritte' }, ['Übersicht: Ihr altes Blatt. Tippt ein Kind auf eine Zeichnung, wächst genau dieses Gerät als 3D-Modell heraus und lässt sich drehen. Danach legt es sich wieder hin. Die Übersicht bleibt immer offen, zum Nachschlagen.', 'Lesepfad: sechs Abschnitte mit je einer Frage. Nach einer falschen Antwort startet eine Lesezeit von 60 bis 90 Sekunden.', 'Einstieg: drei Aufgaben in den Niveaus A, B und C.', 'Geräte-Quiz: Name zum 3D-Modell eintippen, mit 12 oder allen 46 Geräten.', 'Zeichnen: auf Papier, danach Selbstkontrolle an einer Strichzeichnung. Die Kinder können auch ein Gerät aus ihrer Kiste wählen.', 'Domino: Bild an Namen legen.', 'Speichern: Ergebnis als PDF, als Text oder als Bildschirmfoto.'].map((t) => h('li', null, t)))),
+    h('div', { class: 'karte' }, h('h3', null, 'So arbeiten die Lernenden'), h('ol', { class: 'schritte' }, ['Übersicht: Ihr altes Blatt. Tippt ein Kind auf eine Zeichnung, wächst genau dieses Gerät als 3D-Modell heraus und lässt sich drehen. Danach legt es sich wieder hin. Die Übersicht bleibt immer offen, zum Nachschlagen.', 'Lesepfad: sechs Abschnitte mit je einer Frage. Voreingestellt ist der einfache Text. Über den Schalter „Expertentext“ bekommen leistungsstarke Kinder die ausführliche Fassung mit eigenen Fragen. Wechseln geht jederzeit, beide Fassungen zählen gleich. Nach einer falschen Antwort startet eine Lesezeit: 40 Sekunden beim einfachen Text, 60 bis 90 Sekunden beim Expertentext.', 'Einstieg: drei Aufgaben in den Niveaus A, B und C.', 'Geräte-Quiz: Name zum 3D-Modell eintippen, mit 12 oder allen 46 Geräten.', 'Zeichnen: auf Papier, danach Selbstkontrolle an einer Strichzeichnung. Die Kinder können auch ein Gerät aus ihrer Kiste wählen.', 'Domino: Bild an Namen legen.', 'Speichern: Ergebnis als PDF, als Text oder als Bildschirmfoto.'].map((t) => h('li', null, t)))),
     h('div', { class: 'karte' }, h('h3', null, 'Gut zu wissen'), h('ul', { class: 'punkt' }, ['Es gibt keinen Server. Antworten bleiben auf dem Gerät und erscheinen nicht in Ihrem Dashboard.', 'KI-Tutor, Handschrifterkennung und KI-Rückmeldung gibt es nur in der Lernapp.', 'Freie Texte werden nicht bewertet. Nach dem Speichern sehen die Kinder ein Beispiel zum Vergleichen.', 'Das PDF lässt sich in geteilten Artefakten nur mit eigener Anmeldung speichern. Ohne Anmeldung bleiben „Text kopieren“ und „Ergebnisblatt groß anzeigen“.'].map((t) => h('li', null, t)))),
-    h('div', { class: 'karte' }, h('h3', null, 'Lösungen'), auf('Lesepfad: sechs Verständnisfragen', h('ol', { class: 'loes' }, A.lesepfad.map((s) => h('li', null, s.question, ' ', h('b', null, s.correct))))), auf('Aufgabe 1 A: 24 Zufallsfragen', liste(1)), auf('Aufgabe 2 A: Zuordnung', h('ul', { class: 'loes' }, ZUORDNEN.map(([, n, o, k]) => h('li', null, n + ': ', h('b', null, o[k]))))), auf('Aufgabe 3 A: 22 Zufallsfragen', liste(3)), Object.keys(LOESUNG).map((k) => auf(`Aufgabe ${k[0]} ${k[1]}: Beispiellösung`, LOESUNG[k].map((t) => h('p', null, t)))))];
+    h('div', { class: 'karte' }, h('h3', null, 'Lösungen'), ...[['einfacher Text', EINFACH], ['Expertentext', A.lesepfad]].map(([t, l]) => auf(`Lesepfad, ${t}: sechs Fragen`, h('ol', { class: 'loes' }, l.map((s) => h('li', null, s.question, ' ', h('b', null, s.correct)))))), auf('Aufgabe 1 A: 24 Zufallsfragen', liste(1)), auf('Aufgabe 2 A: Zuordnung', h('ul', { class: 'loes' }, ZUORDNEN.map(([, n, o, k]) => h('li', null, n + ': ', h('b', null, o[k]))))), auf('Aufgabe 3 A: 22 Zufallsfragen', liste(3)), Object.keys(LOESUNG).map((k) => auf(`Aufgabe ${k[0]} ${k[1]}: Beispiellösung`, LOESUNG[k].map((t) => h('p', null, t)))))];
 }
 
 // ---------- Wege ----------

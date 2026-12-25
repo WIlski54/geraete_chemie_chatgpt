@@ -14,6 +14,6 @@ const out = { geraete: {}, extra: {} }, plan = await p.evaluate(() => PLAN);
 for (const e of plan) { out.geraete[e.id] = await p.evaluate((x) => bild(x), e); if (e.dazu) out.geraete[e.id].dazu = await p.evaluate((x) => bild(x), e.dazu); }
 for (const e of [{ id: 'abdeckscheibe', feld: [0, 0, 170, 170], sicht: [0, 0.1] }, { id: 'stativ', feld: [0, 0, 260, 380], sicht: [0.45, 0.2] }]) out.extra[e.id] = await p.evaluate((x) => bild(x), e);
 const GRUPPE = [['gestell', -5.6, 0, -0.7, 0.9, 0.42], ['dreifuss', -0.4, 0, -0.4, 1, 0.2], ['gasbrenner', -0.4, 0, -0.4, 0.62, -0.5], ['schutzbrille', -3.2, 0, 2, 0.62, 0.35], ['messzylinder', 5, 0, -0.6, 1, 0], ['erlenmeyer', 2.7, 0, 0.6, 0.84, 0], ['reibschale', 7.5, 0, 0.9, 0.62, 0]];
-out.extra.gruppe = { src: await p.evaluate((x) => gruppe(x, 1500, 600, 18.4, [0, 0.16], -0.85), GRUPPE), w: 1500, h: 600 };
+out.extra.gruppe = { src: await p.evaluate((x) => gruppe(x, 1500, 600, 19.6, [0, 0.16], -1), GRUPPE.map(([n, x, ...r]) => [n, x - 0.75, ...r])), w: 1500, h: 600 };
 fs.writeFileSync(path.join(root, 'src/blatt/bilder.json'), JSON.stringify(out)); await b.close();
 console.log(Object.keys(out.geraete).length + ' Bilder', (fs.statSync(path.join(root, 'src/blatt/bilder.json')).size / 1024).toFixed(0) + ' KB', 'Fehler ' + fehler);

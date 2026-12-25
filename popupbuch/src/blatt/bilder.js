@@ -12,7 +12,7 @@ export function stellen(d, sicht) { const [yaw = 0, nick = d.kipp ? d.kipp.w : 0
 
 // DICHTE: Bildpunkte je Blatteinheit; 2 entspricht auf A4 gut 300 dpi
 window.bild = (e, dichte = 2) => {
-  papier(1); szene.environmentIntensity = 0.45; li.intensity = 2.6; li.position.copy(LICHT1);
+  papier(1); szene.environmentIntensity = 0.45; li.intensity = 2.6; li.position.set(-1.7, 2.7, 9.2);
   const d = geraet(e.modell || e.id), b = stellen(d, e.sicht), [fx0, fy0, fx1, fy1] = e.feld, bw = b[2] - b[0], bh = b[3] - b[1], u = e.u || Math.min((fx1 - fx0) / bw, (fy1 - fy0) / bh), w = bw * u, h = bh * u;
   let x = e.links ? fx0 : (fx0 + fx1 - w) / 2, y = e.unten ? fy1 - h : (fy0 + fy1 - h) / 2; if (e.punkt) { x = e.punkt[0] + b[0] * u; y = e.punkt[1] - b[3] * u; }
   const m = 2, pw = Math.ceil((w + m * 2) * dichte), ph = Math.ceil((h + m * 2) * dichte), k = 1 / u, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
