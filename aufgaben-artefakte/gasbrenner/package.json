@@ -1,0 +1,13 @@
+{
+  "name": "gasbrenner-aufgaben-artefakt",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Interaktive Lernseite „Der Gasbrenner“, Chemie Jahrgang 7",
+  "scripts": {
+    "build": "python3 build.py"
+  },
+  "dependencies": {
+    "jspdf": "2.5.1",
+    "three": "0.160.0"
+  }
+}
