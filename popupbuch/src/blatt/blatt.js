@@ -1,0 +1,9 @@
+// Das A4-Blatt als SVG: Rahmen, Schere, Titel, 46 Geräte mit Namen, Fußzeile. Daraus entsteht die Druckfassung mit 3D-Bildern (tools/blatt-druck.mjs); auf dem Bildschirm liegt das alte Blatt.
+import { PLAN, PAPIER, RAHMEN, ZEILE, SCHRIFT } from './plan.js';
+const SCHERE = '<g fill="none" stroke="#1b1b1b" stroke-width="2.6" stroke-linejoin="round"><ellipse cx="131" cy="130" rx="9" ry="13" transform="rotate(-38 131 130)"/><ellipse cx="131" cy="160" rx="9" ry="13" transform="rotate(38 131 160)"/><path d="M139 137 L200 168 L190 171 L150 151 Z M139 153 L200 122 L190 119 L150 139 Z" fill="#fff"/><circle cx="154" cy="145" r="1.8" fill="#1b1b1b"/></g>';
+const zeile = ({ name, bei: [x, y], zwei }) => name.map((t, i) => `<text x="${i && zwei ? zwei : x}" y="${y + i * ZEILE + 6.6}">${t}</text>`).join('');
+export function blattSvg(bilder) {
+  const [x0, y0, x1, y1] = RAHMEN, liste = [...PLAN].sort((a, b) => (a.ebene || 0) - (b.ebene || 0));
+  const eins = (b) => (b ? `<image href="${b.src}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/>` : ''), geraet = (e) => eins(bilder[e.id]) + eins(bilder[e.id].dazu) + zeile(e);
+  return `<svg class="a4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PAPIER.join(' ')}" width="${PAPIER[0]}" height="${PAPIER[1]}" role="img" aria-label="Arbeitsblatt Laborgeräte"><g font-family="Verdana, 'DejaVu Sans', Geneva, sans-serif" font-size="${SCHRIFT}" text-anchor="middle" fill="#141414"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="none" stroke="#2a2a2a" stroke-width="1.6"/><rect x="112" y="112" width="92" height="66" fill="#fff" stroke="none"/>${SCHERE}<text x="699" y="214" font-size="49.5">Laborgeräte</text>${liste.map(geraet).join('')}<text x="163" y="1768" font-size="17.2" text-anchor="start">Blatt in Mappe einheften bzw. ausschneiden und auf vordere innere Heftumschlagseite kleben.</text></g></svg>`;
+}
